@@ -1,0 +1,7 @@
+{
+  "name": "HiStandardForm",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue"
+}
