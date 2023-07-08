@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div field-test-id="multiselect-field">
         Multiple select
     </div>
 </template>

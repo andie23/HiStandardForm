@@ -13,6 +13,10 @@ const backBtn = (form: any) => form.get('[data-test-id="back-button"]')
 
 const nextBtn = (form: any) => form.get('[data-test-id="next-button"]')
 
+const customBtnExists = (form: any, name: string) => form.find(`[data-test-id="${name}-button"]`).exists()
+
+const fieldExists = (form: any, name: string) => form.find(`[field-test-id="${name}"]`).exists()
+
 const errorSection = (form: any) => form.get('[data-test="error-message"]')
 
 describe('Form rendering test', () => {
@@ -30,14 +34,57 @@ describe('Form rendering test', () => {
             onFinish: () => { /** N/A */ }
         }
     })
-
     await waiting(form);
-
     // act and assert
     expect((await header(form)).text()).toMatch("Hello World")
     expect((await form.get('[data-test="form-element"]'))).toBeDefined()
     expect((await form.findAll('[data-test="button"]'))).toHaveLength(4)
   })
+
+  it ('Renders dynamic components into view', async () => {
+    const form = mount(FormComponent, {
+      props: {
+        fields: [
+          {
+            id: "first_field",
+            helpText: "Hello World",
+            type: "Text",
+            isRequired: () => false
+          },
+          {
+            id: "second_field",
+            helpText: "Hello World",
+            type: "Select",
+            isRequired: () => false
+          },
+          {
+            id: "third_field",
+            helpText: "Hello World",
+            type: "Number",
+            isRequired: () => false
+          }
+        ],
+        onFinish: () => { /** N/A */ }
+      }
+    })
+
+    await waiting(form)
+
+    expect((await fieldExists(form, 'text-field')));
+
+    (await nextBtn(form)).trigger('click')
+
+    await waiting(form)
+
+    expect((await fieldExists(form, 'select-field')));
+
+    (await nextBtn(form)).trigger('click')
+
+    await waiting(form)
+
+    expect((await fieldExists(form, 'number-field')));
+  })
+
   it('Renders a custom button defined in the form template', async () => {
     const form = mount(FormComponent, {
         props: {
@@ -63,6 +110,44 @@ describe('Form rendering test', () => {
 
     await waiting(form);
     expect((await form.get('[data-test-id="custom-button"]'))).toBeDefined()
+  })
+
+  it('Tests visibility setting of a button', async () => {
+    const testForm =  {
+      props: {  
+          fields: [
+            {
+              id: "first_page",
+              helpText: "First page",
+              type: "Text",
+              isRequired: () => false,
+              buttons: {
+                'visible': {
+                  index: 0,
+                  name: "Visible button",
+                  visible: true,
+                  action: () => undefined
+                },
+                'invisible': {
+                  index: 0,
+                  name: "Invisible button",
+                  visible: false,
+                  action: () => undefined
+                }
+              }
+            }
+          ],
+          onFinish: () => { /** N/A */ }
+      }
+    }
+
+    const form = mount(FormComponent, testForm)
+
+    await waiting(form)
+
+    expect((await customBtnExists(form, 'visible'))).toBeTruthy()
+
+    expect((await customBtnExists(form, 'invisible'))).toBeFalsy()
   })
 })
 

@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div field-test-id="text-field">
         TextInput
     </div>
 </template>

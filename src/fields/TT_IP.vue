@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div field-test-id="ip-field">
         IP Address
     </div>
 </template>

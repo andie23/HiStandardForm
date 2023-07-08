@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div field-test-id="barcode-field">
         Barcode
     </div>
 </template>

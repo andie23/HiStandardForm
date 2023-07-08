@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div field-test-id="calendar-field">
         Calendar
     </div>
 </template>

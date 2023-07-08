@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div field-test-id="select-field">
         SelectInput
     </div>
 </template>
