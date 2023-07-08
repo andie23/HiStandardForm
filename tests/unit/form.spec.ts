@@ -2,23 +2,23 @@ import { mount } from '@vue/test-utils'
 import FormComponent from '@/FormComponent.vue'
 import { sleep } from "@/utils"
 
-const waiting = async (wrapper: any) => {
+const waiting = async (form: any) => {
   await sleep(500);
-  await wrapper.vm.$nextTick();
+  await form.vm.$nextTick();
 }
 
-const header = (wrapper: any) => wrapper.get('[data-test="header"]')
+const header = (form: any) => form.get('[data-test="header"]')
 
-const backBtn = (wrapper: any) => wrapper.get('[data-test-id="back-button"]')
+const backBtn = (form: any) => form.get('[data-test-id="back-button"]')
 
-const nextBtn = (wrapper: any) => wrapper.get('[data-test-id="next-button"]')
+const nextBtn = (form: any) => form.get('[data-test-id="next-button"]')
 
-const errorSection = (wrapper: any) => wrapper.get('[data-test="error-message"]')
+const errorSection = (form: any) => form.get('[data-test="error-message"]')
 
 describe('Form rendering test', () => {
   it('Renders form with basic state adapted from the form declaration', async () => {
     // Arrange
-    const wrapper = mount(FormComponent, {
+    const form = mount(FormComponent, {
         props: {
             fields: [
                 {
@@ -31,12 +31,38 @@ describe('Form rendering test', () => {
         }
     })
 
-    await waiting(wrapper);
+    await waiting(form);
 
     // act and assert
-    expect((await header(wrapper)).text()).toMatch("Hello World")
-    expect((await wrapper.get('[data-test="form-element"]'))).toBeDefined()
-    expect((await wrapper.findAll('[data-test="button"]'))).toHaveLength(4)
+    expect((await header(form)).text()).toMatch("Hello World")
+    expect((await form.get('[data-test="form-element"]'))).toBeDefined()
+    expect((await form.findAll('[data-test="button"]'))).toHaveLength(4)
+  })
+  it('Renders a custom button defined in the form template', async () => {
+    const form = mount(FormComponent, {
+        props: {
+            fields: [
+                {
+                  id: "with_custom_button",
+                  helpText: "Custom button",
+                  type: "Text",
+                  buttons: {
+                    'custom': {
+                      index: 1,
+                      visible: true,
+                      slot: "end",
+                      name: "Custom button",
+                      action: () => undefined
+                    }
+                  }
+                }
+            ],
+            onFinish: () => { /** N/A */ }
+        }
+    })
+
+    await waiting(form);
+    expect((await form.get('[data-test-id="custom-button"]'))).toBeDefined()
   })
 })
 
@@ -63,58 +89,58 @@ describe('Form navigation test', () => {
 
   it('Navigates to the next page when two fields are present', async () => {
     // Arrange
-    const wrapper = mount(FormComponent, testForm)
+    const form = mount(FormComponent, testForm)
     // Act
 
-    await waiting(wrapper);
+    await waiting(form);
 
-    expect((await header(wrapper)).text()).toMatch('First page')
+    expect((await header(form)).text()).toMatch('First page')
     // Assert
-    await nextBtn(wrapper).trigger('click')
+    await nextBtn(form).trigger('click')
 
-    await waiting(wrapper);
+    await waiting(form);
 
-    expect((await header(wrapper)).text()).toMatch('Second page')
+    expect((await header(form)).text()).toMatch('Second page')
   })
 
   it('Navigates to the previous page when triggered on the second page', async () => {
       // Arrange
-      const wrapper = mount(FormComponent, testForm)
+      const form = mount(FormComponent, testForm)
       // Act
 
-      await waiting(wrapper);
+      await waiting(form);
 
-      expect((await header(wrapper)).text()).toMatch('First page');
-      (await nextBtn(wrapper)).trigger('click')
+      expect((await header(form)).text()).toMatch('First page');
+      (await nextBtn(form)).trigger('click')
 
-      await waiting(wrapper);
+      await waiting(form);
 
-      expect((await header(wrapper)).text()).toMatch('Second page');
-      (await backBtn(wrapper)).trigger('click')
+      expect((await header(form)).text()).toMatch('Second page');
+      (await backBtn(form)).trigger('click')
 
-      await waiting(wrapper);
+      await waiting(form);
   
-      expect((await header(wrapper)).text()).toMatch('First page')    
+      expect((await header(form)).text()).toMatch('First page')    
   })
 
   it('Finishes the form when end of form is reached', async () => {
     // Arrange
-    const wrapper = mount(FormComponent, testForm)
+    const form = mount(FormComponent, testForm)
     // Act
 
-    await waiting(wrapper);
+    await waiting(form);
 
-    expect((await header(wrapper)).text()).toMatch('First page');
-    (await nextBtn(wrapper)).trigger('click')
+    expect((await header(form)).text()).toMatch('First page');
+    (await nextBtn(form)).trigger('click')
 
-    await waiting(wrapper);
+    await waiting(form);
 
-    expect((await header(wrapper)).text()).toMatch('Second page');
-    (await nextBtn(wrapper)).trigger('click')
+    expect((await header(form)).text()).toMatch('Second page');
+    (await nextBtn(form)).trigger('click')
 
-    await waiting(wrapper);
+    await waiting(form);
 
-    expect((await header(wrapper)).text()).toMatch('Second page')   
+    expect((await header(form)).text()).toMatch('Second page')   
   })
 
   it('Fails to proceed to the next page if the field requires a value', async () => {

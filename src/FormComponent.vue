@@ -103,7 +103,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         goto: undefined,
         buttons: {
             'cancel': {
-                index: 0,
+                index: -1000,
                 name: "Cancel",
                 color: "danger",
                 visible: true,
@@ -115,7 +115,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 }
             },
             'clear': {
-                index: 1,
+                index: 1001,
                 name: "Clear",
                 color: "warning",
                 visible: true,
@@ -127,7 +127,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 }
             },
             'back': {
-                index: 2,
+                index: 1002,
                 name: "Back",
                 color: "primary",
                 visible: true,
@@ -139,7 +139,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 }
             },
             'next': {
-                index: 3,
+                index: 1003,
                 name: "Next",
                 color: "success",
                 visible: true,

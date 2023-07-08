@@ -9,7 +9,16 @@
           id: 'hello_world',
           helpText: 'Hello World',
           type: 'Text',
-          isRequired: () => false
+          isRequired: () => false,
+          buttons: {
+          'custom': {
+            index: 1,
+            visible: true,
+            slot: 'end',
+            name: 'Custom button',
+            action: () => undefined
+          }
+        }
         },
         {
             id: 'second_page',
