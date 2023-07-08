@@ -4,6 +4,12 @@
             <ion-toolbar>
                 <ion-title data-test="header">
                     {{ activeField?.helpText||'-' }}
+                    <ion-chip
+                        data-test="error-message"
+                        color="danger"
+                        v-if="activeField?.hasErrors||false">
+                        {{ activeField.error }}
+                    </ion-chip>
                 </ion-title>
             </ion-toolbar>
         </ion-header>
@@ -44,7 +50,8 @@ import {
     IonTitle,
     IonContent,
     IonFooter,
-    IonButton
+    IonButton,
+    IonChip
 } from "@ionic/vue"
 import fieldsComponents from "./fields/FieldIndex"
 import { PropType, computed, ref, watch } from 'vue';
