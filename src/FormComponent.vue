@@ -100,7 +100,6 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         available: true,
         hasErrors: false,
         hasValue: false,
-        goto: undefined,
         buttons: {
             'cancel': {
                 index: -1000,

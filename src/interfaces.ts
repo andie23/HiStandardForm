@@ -175,10 +175,6 @@ export interface FieldState {
      */
     buttons?: Record<string, TouchButton>;
     /**
-     * When specified onEvent, this will immediately navigate the field
-     */
-    goto?: '_NEXT_' | '_BACK_' | number | string;
-    /**
      * Track instance of the field
      */
     _field: TouchFieldV2;

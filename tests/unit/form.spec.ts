@@ -149,6 +149,34 @@ describe('Form rendering test', () => {
 
     expect((await customBtnExists(form, 'invisible'))).toBeFalsy()
   })
+
+  it('Test form presets', async () => {
+    const form = mount(FormComponent, {
+      props: {
+        fields: [
+          {
+            id: "first_page",
+            helpText: "First page",
+            type: "Text",
+            preset: () => {
+              return {
+                helpText: "Alternative text preset",
+                hasErrors: true,
+                error: "Yay!"
+              }
+            }
+          }
+        ],
+        onFinish: () => { /**Hello */ }
+      }
+    })
+
+    await waiting(form);
+
+    expect((await header(form)).text()).toMatch('Alternative text preset')
+
+    expect((await errorSection(form)).text()).toMatch('Yay!')
+  })
 })
 
 describe('Form navigation test', () => {
