@@ -176,4 +176,111 @@ describe('Form navigation test', () => {
 
     expect((await header(form)).text()).toMatch('First page')
   })
+
+  it('Checks if custom validation hook works', async () => {
+    const form = mount(FormComponent, {
+      props: {  
+        fields: [
+          {
+            id: "first_page",
+            helpText: "First page",
+            type: "Text",
+            isRequired: () => false,
+            validation: () => null
+          },
+          {
+            id: "second_page",
+            helpText: "Second page",
+            type: "Text",
+            isRequired: () => false,
+            validation: () => "An error has occured"
+          }
+        ],
+        onFinish: () => { /** N/A */ }
+      }
+    })
+    await waiting(form);
+    (await nextBtn(form)).trigger('click')
+
+    await waiting(form)
+
+    expect((await form.find('[data-test="error-message"]')).exists()).toBeFalsy();
+    expect((await header(form)).text()).toMatch('Second page');
+
+    (await nextBtn(form)).trigger('click')
+    await waiting(form)
+    expect((await errorSection(form).text())).toMatch('An error has occured')
+  })
+
+  it('Checks if beforeNext hook works by preventing proceeding to the next page', async () => {
+    const form = mount(FormComponent, {
+      props: {  
+        fields: [
+          {
+            id: "first_page",
+            helpText: "First page",
+            type: "Text",
+            isRequired: () => false,
+            beforeNext: (fs: any) => {
+              return { ...fs, canNext: false }
+            }
+          },
+          {
+            id: "second_page",
+            helpText: "Second page",
+            type: "Text",
+            isRequired: () => false
+          }
+        ],
+        onFinish: () => { /** N/A */ }
+      }
+    })
+
+    await waiting(form)
+
+    expect((await header(form).text())).toMatch('First page');
+    (await nextBtn(form)).trigger('click')
+    
+    await waiting(form)
+    expect((await header(form).text())).toMatch('First page');    
+  })
+
+  it('Skips a field which is conditionally false during navigation and renders fields that are conditionally true', async () => {
+    const form = mount(FormComponent, {
+      props: {  
+        fields: [
+          {
+            id: "first_page",
+            helpText: "First page",
+            type: "Text",
+            isRequired: () => false,
+            condition: () => true
+          },
+          {
+            id: "second_page",
+            helpText: "Second page",
+            type: "Text",
+            condition: () => false,
+            isRequired: () => false
+          },
+          {
+            id: "third_page",
+            helpText: "Third page",
+            type: "Text",
+            isRequired: () => false,
+            condition: () => true
+          }
+        ],
+        onFinish: () => { /** N/A */ }
+      }
+    })
+
+    await waiting(form)
+
+    expect((await header(form)).text()).toMatch('First page');
+    (await nextBtn(form)).trigger('click')
+
+    await waiting(form)
+    expect((await header(form)).text()).toMatch('Third page');
+  })
 })
