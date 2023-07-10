@@ -2,8 +2,9 @@
     <ion-page>
         <ion-header>
             <ion-toolbar>
-                <ion-title data-test="header">
+                <ion-title :color="activeField?.hasErrors ? 'danger' : ''" data-test="header">
                     {{ activeField?.helpText||'-' }}
+                    <ion-text v-if="activeField?.isRequired" color="danger">*</ion-text>
                     <ion-chip
                         data-test="error-message"
                         color="danger"
@@ -44,6 +45,7 @@
 
 <script lang="ts" setup>
 import {
+    IonText,
     IonPage,
     IonToolbar,
     IonHeader,

@@ -9,7 +9,7 @@
           id: 'hello_world',
           helpText: 'Hello World',
           type: 'Text',
-          isRequired: () => false,
+          isRequired: () => true,
           buttons: {
           'custom': {
             index: 1,
