@@ -1,18 +1,58 @@
 <template>
     <div field-test-id="text-field">
-        TextInput
+        <ion-item lines="none" class="ion-padding">
+            <ion-input
+                class="input-with-border"
+                :value="fs?.rawValue"
+                @ion-input="(e) => onUpdate(e.target.value)"
+                :placeholder="fs?.meta?.placeholder||'Write something...'"
+                :type="fs?.meta?.type||'text'"
+                :min="fs?.meta?.min"
+                :max="fs?.meta?.max"
+                :minlength="fs?.meta?.minlength"
+                :maxlength="fs?.meta?.maxlength"
+                :error-text="fs?.error"
+            />
+        </ion-item>
     </div>
 </template>
 <script setup lang="ts">
+import {
+    IonItem,
+    IonInput
+} from "@ionic/vue"
 import { FieldState } from '@/interfaces';
 import { PropType } from 'vue';
 
-defineProps({
+const props = defineProps({
     fs: {
-        type: Object as PropType<FieldState>
+        type: Object as PropType<FieldState>,
+        require: true
     },
     update: {
-        type: Function
+        type: Function,
     }
 })
+
+function onUpdate(value: any) {
+    if (props.update) {
+        props.update({
+            error: undefined,
+            hasErrors: false,
+            hasValue: value ? true : false,
+            rawValue: value,
+            valueOption: {
+                label: value,
+                value: value
+            }
+        })
+    }
+}
 </script>
+
+<style scoped>
+.input-with-border {
+  border: 2px solid #ccc;
+  border-radius: 10px;
+}
+</style>
