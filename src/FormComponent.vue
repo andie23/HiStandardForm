@@ -194,6 +194,7 @@ async function clear() {
     if (activeField.value) {
         await onEvent('onClear', activeField.value)
         activeField.value = defaults(activeField.value?.index||-1, activeField.value._field)
+        mountField(activeField.value)
     }
 }
 
@@ -233,6 +234,9 @@ async function mountField(newField: FieldState) {
     fs = await onInitField(fs)
     if (fs._field.isRequired) {
         fs.isRequired = await fs._field.isRequired(fs, allFields.value||{})
+    }
+    if (fs._field.options) {
+        fs.options = await fs._field.options(fs, allFields.value)
     }
     activeField.value = fs
     await onEvent('onload', fs)
