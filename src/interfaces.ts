@@ -290,7 +290,7 @@ export interface TouchFieldV2 {
      * @param fields
      * @returns
      */
-    onEvent?: (state: FieldEvent, thisField: FieldState, allFields: Record<string, FieldState>) => Promise<Record<string, FieldState>>|Record<string, FieldState>;
+    onEvent?: (state: FieldEvent, thisField: FieldState, allFields: Record<string, FieldState>) => { allFields: Record<string, FieldState>, activeField: FieldState }|undefined;
     /**
      * Use this to transform value data
      * @param thisField 

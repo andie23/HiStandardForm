@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import FormComponent from '@/FormComponent.vue'
 import { sleep } from "@/utils"
+import { TouchFieldV2 } from '@/interfaces';
 
 const waiting = async (form: any) => {
   await sleep(500);
@@ -8,6 +9,8 @@ const waiting = async (form: any) => {
 }
 
 const header = (form: any) => form.get('[data-test="header"]')
+
+const clearBtn = (form: any) => form.get('[data-test-id="clear-button"]')
 
 const backBtn = (form: any) => form.get('[data-test-id="back-button"]')
 
@@ -176,6 +179,44 @@ describe('Form rendering test', () => {
     expect((await header(form)).text()).toMatch('Alternative text preset')
 
     expect((await errorSection(form)).text()).toMatch('Yay!')
+  })
+})
+
+describe('Form events tests', () => {
+  it('Resets field state after clear button has been clicked', async () => {
+    const form = mount(FormComponent, {
+      props: {
+        fields: [
+          {
+            id: "test_data",
+            helpText: "First page",
+            type: 'Text',
+            isRequired: () => false,
+            onEvent: (state) => {
+              if (state === 'onload') {
+                return {
+                  activeField: { 
+                    helpText: "Ariba!"
+                  }
+                }
+              }
+            }
+          }
+        ] as TouchFieldV2[],
+        onFinish: () => undefined
+      }
+    })
+
+    await waiting(form)
+
+    expect((await header(form)).text()).toMatch('Ariba!')    
+    
+    await clearBtn(form).trigger('click')
+
+    await waiting(form)
+    
+    expect((await header(form)).text()).toMatch('First page')
+
   })
 })
 

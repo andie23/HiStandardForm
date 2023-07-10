@@ -200,8 +200,12 @@ async function onInitField(fs: FieldState) {
 async function onEvent(event: FieldEvent, fs: FieldState) {
     const data = allFields.value||{}
     if (fs._field.onEvent) {
-        allFields.value = { ...data, ...(await fs._field.onEvent(event, fs, data)) }
-        activeField.value = allFields.value[fs?.id||'-']
+        const output = await fs._field.onEvent(event, fs, data)
+        if (!Object.keys(output||{}).length) return
+        if (activeField.value) {
+            activeField.value = { ...activeField.value, ...(output?.activeField||{}) }
+        }
+        allFields.value = { ...allFields.value, ...(output?.allFields||{})}
     }
 }
 
@@ -214,8 +218,8 @@ async function mountField(newField: FieldState) {
     if (fs._field.isRequired) {
         fs.isRequired = await fs._field.isRequired(fs, allFields.value||{})
     }
-    await onEvent('onload', fs)
     activeField.value = fs
+    await onEvent('onload', fs)
 }
 
 /**
