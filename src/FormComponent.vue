@@ -18,7 +18,7 @@
             <div v-if="activeField && activeField.type">
                 <component
                     data-test="form-element"
-                    :is="fieldsComponents[activeField.type]"
+                    :is="componentField"
                     :fs="activeField"
                     :key="activeField.id||activeField.index||'-1'"
                     :update="onUpdate">
@@ -71,6 +71,13 @@ const props = defineProps({
         type: Function,
         required: true
     }
+})
+
+const componentField = computed(() => {
+    if (activeField.value && typeof activeField.value?.type === 'string') {
+        return fieldsComponents[activeField.value?.type]
+    }
+    return ''
 })
 
 // Keeps state for all fields
