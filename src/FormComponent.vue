@@ -205,7 +205,7 @@ async function clear() {
 async function onInitField(fs: FieldState) {
     let nextField = { ...fs }
     if (!nextField.initiated) {
-        await onEvent('init', nextField)
+        nextField = await onEvent('init', nextField)
         if (nextField._field.init) {
             nextField = { ...nextField, ...(await nextField._field.init(allFields.value||{})) }
         }
@@ -214,16 +214,15 @@ async function onInitField(fs: FieldState) {
     return nextField
 }
 
-async function onEvent(event: FieldEvent, fs: FieldState) {
+async function onEvent(event: FieldEvent, fs: FieldState): Promise<FieldState> {
     const data = allFields.value||{}
-    if (fs._field.onEvent) {
-        const output = await fs._field.onEvent(event, fs, data)
-        if (!Object.keys(output||{}).length) return
-        if (activeField.value) {
-            activeField.value = { ...activeField.value, ...(output?.activeField||{}) }
-        }
+    let fieldState = {...fs}
+    if (fieldState._field.onEvent) {
+        const output: any = (await fieldState._field.onEvent(event, fs, data))||{}
+        fieldState = { ...fs, ...(output?.activeField) }
         allFields.value = { ...allFields.value, ...(output?.allFields||{})}
     }
+    return fieldState
 }
 
 /**
@@ -238,8 +237,8 @@ async function mountField(newField: FieldState) {
     if (fs._field.options) {
         fs.options = await fs._field.options(fs, allFields.value)
     }
-    activeField.value = fs
-    await onEvent('onload', fs)
+    activeField.value = await onEvent('onload', fs)
+    
 }
 
 /**
@@ -248,7 +247,7 @@ async function mountField(newField: FieldState) {
 async function validateField(field: FieldState) {
     let fs = { ...field }
 
-    await onEvent('onValidation', fs)
+    fs = await onEvent('onValidation', fs)
 
     if (fs.isRequired && !fs.hasValue) {
         return { ok: false, fs: {...fs, hasErrors: true, error: "Required data is missing"} }
@@ -259,7 +258,7 @@ async function validateField(field: FieldState) {
         if (status) return { ok: false, fs: {...fs, hasErrors: true, error: status} }
     }
 
-    await onEvent('beforeNext', fs)
+    fs = await onEvent('beforeNext', fs)
 
     if (fs._field.beforeNext) {
         fs = {...fs, ...(await fs._field.beforeNext(fs, allFields.value||{}))}
@@ -296,7 +295,7 @@ async function next() {
         if (activeField.value && index <= curIndex) continue
         allFields.value[id] = await onInitField(allFields.value[id])
         if (typeof allFields.value[id]._field?.condition === 'function') {
-            await onEvent('onCondition', allFields.value[id])
+            allFields.value[id] = await onEvent('onCondition', allFields.value[id])
             const condition: any = allFields.value[id]!._field!.condition
             allFields.value[id].available = (await condition(allFields.value))||false
         }
@@ -342,9 +341,8 @@ function back() {
 /**
  * Updates an active field's state
 */
-function onUpdate(fs: FieldState) {
-    activeField.value = {...activeField.value, ...fs}
-    onEvent('onUpdate', activeField.value)
+async function onUpdate(fs: FieldState) {
+    activeField.value = await onEvent('onUpdate', fs)
 }
 
 /**

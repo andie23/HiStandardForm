@@ -193,10 +193,11 @@ describe('Form events tests', () => {
             type: 'Text',
             isRequired: () => false,
             onEvent: (state) => {
-              if (state === 'onload') {
+              if (state === 'beforeNext') {
                 return {
-                  activeField: { 
-                    helpText: "Ariba!"
+                  activeField: {
+                    helpText: "I have changed something",
+                    canNext: false
                   }
                 }
               }
@@ -209,14 +210,19 @@ describe('Form events tests', () => {
 
     await waiting(form)
 
-    expect((await header(form)).text()).toMatch('Ariba!')    
+    expect((await header(form)).text()).toMatch('First page')    
     
-    await clearBtn(form).trigger('click')
+    nextBtn(form).trigger('click')
 
     await waiting(form)
-    
-    expect((await header(form)).text()).toMatch('First page')
 
+    expect((await header(form)).text()).toMatch('I have changed something')
+  
+    await clearBtn(form).trigger('click')
+  
+    await waiting(form)
+  
+    expect((await header(form)).text()).toMatch('First page')
   })
 })
 
