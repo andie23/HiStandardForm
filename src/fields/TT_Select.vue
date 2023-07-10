@@ -1,6 +1,6 @@
 <template>
     <div field-test-id="select-field">
-        <ion-item lines="none" class="ion-padding">
+        <ion-item lines="none">
             <ion-input
                 class="input-with-border"
                 :value="fs?.meta?.filter"
@@ -22,6 +22,10 @@
                 }"
             />
         </ion-item>
+        <ion-chip @click="fs?.buttons?.clear.action()" color="primary" v-if="fs?.rawValue">
+            {{ fs?.rawValue }}
+            <ion-icon :icon="close"></ion-icon>
+        </ion-chip>
         <ion-radio-group :value="fs?.rawValue" @ion-change="(e) => onUpdate(e.detail.value)">
             <ion-item  v-for="(option, index) in computedOptions" :key="index">
                 <ion-radio
@@ -39,12 +43,15 @@
 </template>
 <script setup lang="ts">
 import {
+    IonIcon,
     IonRadio,
     IonRadioGroup,
     IonLabel,
     IonItem,
-    IonInput
+    IonInput,
+    IonChip
 } from "@ionic/vue"
+import { close } from "ionicons/icons"
 import { FieldState, Option } from '@/interfaces';
 import { PropType, computed } from 'vue';
 import { search } from '@/utils'

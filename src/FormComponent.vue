@@ -214,6 +214,11 @@ async function onInitField(fs: FieldState) {
     return nextField
 }
 
+/**
+ * Handles field events and returns an updated state and allFIelds
+ * @param event 
+ * @param fs 
+ */
 async function onEvent(event: FieldEvent, fs: FieldState): Promise<FieldState> {
     const data = allFields.value||{}
     let fieldState = {...fs}
