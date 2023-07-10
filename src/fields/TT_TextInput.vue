@@ -3,6 +3,9 @@
         <ion-item lines="none" class="ion-padding">
             <ion-input
                 class="input-with-border"
+                :class="{
+                    'error-border': fs?.hasErrors
+                }"
                 :value="fs?.rawValue"
                 @ion-input="(e) => onUpdate(e.target.value)"
                 :placeholder="fs?.meta?.placeholder||'Write something...'"
@@ -41,6 +44,7 @@ function onUpdate(value: any) {
             hasErrors: false,
             hasValue: value ? true : false,
             rawValue: value,
+            formattedValue: value,
             valueOption: {
                 label: value,
                 value: value
@@ -54,5 +58,9 @@ function onUpdate(value: any) {
 .input-with-border {
   border: 2px solid #ccc;
   border-radius: 10px;
+  padding-left: 10px!important;
+}
+.error-border {
+    border: 2px solid #ff1d1d;
 }
 </style>
