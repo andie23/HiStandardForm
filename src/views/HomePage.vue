@@ -6,6 +6,34 @@
       }"
       :fields="[
         {
+          id: 'second_page',
+          helpText: 'Second page',
+          type: 'Select',
+          isRequired: () => true,
+          options: () => {
+            return [
+              { label: 'Raisin', value: 'raisin' },
+              { label: 'Zimbabwe', value: 'Zimbabwe'}, 
+              { label: '1 Ntchana', value: 'Ntchana' }, 
+              { label: '2 Ntchana', value: 'Ntchana' }, 
+              { label: '3 Ntchana', value: 'Ntchana' }, 
+              { label: '4 Ntchana', value: 'Ntchana' }, 
+              { label: '5 Ntchana', value: 'Ntchana' }, 
+              { label: '6 Ntchana', value: 'Ntchana' }, 
+              { label: '7 Ntchana', value: 'Ntchana' }, 
+              { label: '8 Ntchana', value: 'Ntchana' },
+              { label: '9 Ntchana', value: 'Ntchana' }, 
+              { label: '10 Ntchana', value: 'Ntchana' }, 
+              { label: '11 Ntchana', value: 'Ntchana' }, 
+              { label: '12 Ntchana', value: 'Ntchana' }, 
+              { label: '13 Ntchana', value: 'Ntchana' }, 
+              { label: '14 Ntchana', value: 'Ntchana' }, 
+              { label: '15 Ntchana', value: 'Ntchana' }, 
+              { label: '16 Ntchana', value: 'Ntchana' }
+            ]
+          }
+        },
+        {
           id: 'hello_world',
           helpText: 'Hello World',
           type: 'Text',
@@ -19,13 +47,7 @@
             action: () => undefined
           }
         }
-        },
-        {
-            id: 'second_page',
-            helpText: 'Second page',
-            type: 'Text',
-            isRequired: () => false
-          }
+        }
       ]"
     ></TouchForm>
   </ion-page>
