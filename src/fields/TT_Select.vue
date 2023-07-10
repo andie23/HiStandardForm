@@ -26,6 +26,14 @@
             {{ fs?.rawValue }}
             <ion-icon :icon="close"></ion-icon>
         </ion-chip>
+        <ion-card v-if="!computedOptions.length" class="ion-text-center">
+            <ion-card-header>
+                <ion-card-title>List is empty!</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <ion-icon color="warning" size="large" :icon="warning"></ion-icon>
+            </ion-card-content>
+        </ion-card>
         <ion-radio-group :value="fs?.rawValue" @ion-change="(e) => onUpdate(e.detail.value)">
             <ion-item  v-for="(option, index) in computedOptions" :key="index">
                 <ion-radio
@@ -49,9 +57,13 @@ import {
     IonLabel,
     IonItem,
     IonInput,
-    IonChip
+    IonChip,
+    IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle
 } from "@ionic/vue"
-import { close } from "ionicons/icons"
+import { close, warning } from "ionicons/icons"
 import { FieldState, Option } from '@/interfaces';
 import { PropType, computed } from 'vue';
 import { search } from '@/utils'
@@ -71,7 +83,7 @@ const computedOptions = computed(()=> {
     if (props.fs?.meta?.filter) {
         return search(props.fs?.meta?.filter , props.fs?.options||[], ['label'])
     }
-    return props.fs?.options
+    return props.fs?.options||[]
 })
 
 function onUpdate(value: any) {
