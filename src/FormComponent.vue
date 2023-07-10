@@ -342,7 +342,7 @@ function back() {
  * Updates an active field's state
 */
 async function onUpdate(fs: FieldState) {
-    activeField.value = await onEvent('onUpdate', fs)
+    activeField.value = await onEvent('onUpdate', {...activeField.value, ...fs})
 }
 
 /**
