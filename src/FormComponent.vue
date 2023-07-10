@@ -103,53 +103,59 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         hasErrors: false,
         hasValue: false,
         buttons: {
-            'cancel': {
+            'mount': {
                 index: -1000,
+                visible: false,
+                name: "Mounts a field",
+                action: (_, params: any) => {
+                    if (params && params.fs) {
+                        mountField(params.fs)
+                    }
+                }
+            },
+            'cancel': {
+                index: -2000,
                 name: "Cancel",
                 color: "danger",
                 visible: true,
                 slot: 'start',
                 disabled: false,
-                action: () => {
-                    cancel()
-                    return undefined
+                action: () => { 
+                    cancel() 
                 }
             },
             'clear': {
-                index: 1001,
+                index: 2001,
                 name: "Clear",
                 color: "warning",
                 visible: true,
                 slot: 'end',
                 disabled: false,
-                action: () => {
+                action: () => { 
                     clear()
-                    return undefined
                 }
             },
             'back': {
-                index: 1002,
+                index: 2002,
                 name: "Back",
                 color: "primary",
                 visible: true,
                 slot: 'end',
                 disabled: false,
-                action: () => {
-                    back()
-                    return undefined
+                action: () => { 
+                    back() 
                 }
             },
             'next': {
-                index: 1003,
+                index: 2003,
                 name: "Next",
                 color: "success",
                 visible: true,
                 slot: 'end',
                 disabled: false,
-                action: () => {
-                    next()
-                    return undefined
-                } 
+                action: () => { 
+                    next() 
+                }
             }, ...(field.buttons||{}),
         },
         ...(field.preset ? field.preset() : {}) // Use defined presets to override default values
@@ -322,9 +328,9 @@ function back() {
 /**
  * Updates an active field's state
 */
-async function onUpdate(fs: FieldState) {
+function onUpdate(fs: FieldState) {
     activeField.value = {...activeField.value, ...fs}
-    await onEvent('onUpdate', fs)
+    onEvent('onUpdate', activeField.value)
 }
 
 /**
