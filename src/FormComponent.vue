@@ -4,7 +4,9 @@
             <ion-toolbar>
                 <ion-title :color="activeField?.hasErrors ? 'danger' : ''" data-test="header">
                     {{ activeField?.helpText||'-' }}
-                    <ion-text v-if="activeField?.isRequired" color="danger">*</ion-text>
+                    <ion-text v-if="activeField?.isRequired" color="danger">
+                        *
+                    </ion-text>
                     <ion-chip
                         data-test="error-message"
                         color="danger"
@@ -26,7 +28,7 @@
             </div>
         </ion-content>
         <ion-footer>
-            <ion-toolbar data-test="footer">
+            <ion-toolbar color="dark" data-test="footer">
                 <ion-button
                     data-test="button"
                     :data-test-id="`${btn.id}-button`"
@@ -109,6 +111,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         available: true,
         hasErrors: false,
         hasValue: false,
+        meta: field.meta,
         buttons: {
             'mount': {
                 index: -1000,
