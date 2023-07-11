@@ -18,13 +18,15 @@
         </ion-header>
         <ion-content>
             <div class="ion-padding" v-if="activeField && activeField.type">
-                <component
-                    data-test="form-element"
-                    :is="componentField"
-                    :fs="activeField"
-                    :key="activeField.id||activeField.index||'-1'"
-                    :update="onUpdate">
-                </component>
+                <transition :name="slideAnimationDirection">
+                    <component
+                        data-test="form-element"
+                        :is="componentField"
+                        :fs="activeField"
+                        :key="activeField.id||activeField.index||'-1'"
+                        :update="onUpdate">
+                    </component>
+                </transition>
             </div>
         </ion-content>
         <ion-footer>
@@ -75,6 +77,8 @@ const props = defineProps({
     }
 })
 
+const slideAnimationDirection = ref<'slide-left'|'slide-right'>('slide-right')
+
 const componentField = computed(() => {
     if (activeField.value && typeof activeField.value?.type === 'string') {
         return fieldsComponents[activeField.value?.type]
@@ -117,7 +121,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 index: -1000,
                 visible: false,
                 name: "Mounts a field",
-                action: (fs, all, params: any) => {
+                action: (f, a, params: any) => {
                     if (params && params.fs) mountField(params.fs)
                 }
             },
@@ -302,6 +306,7 @@ async function next() {
             allFields.value[id].available = (await condition(allFields.value))||false
         }
         if (allFields.value[id].available) {
+            slideAnimationDirection.value = 'slide-left'
             return mountField(allFields.value[id])
         }
     }
@@ -334,12 +339,15 @@ function cancel() {
  * Goes to the previous field in the chain
 */
 function back() {
-    for(const id in allFields.value as any) {
-        const index = allFields.value[id]?.index||0
-        const available = allFields.value[id].available
-        if (index > (activeField.value?.index||0) || !available)
-            continue
-        return mountField(allFields.value[id])
+    const startingIndex = activeField.value?.index||0
+    const fields = Object.keys(allFields.value)
+    for (let i=startingIndex; i >= 0; --i) {
+        if (startingIndex === i) continue
+        const id = fields[i]
+        if (allFields.value[id].available) {
+            slideAnimationDirection.value = 'slide-right'
+            return mountField(allFields.value[id])
+        }
     }
 }
 
@@ -371,3 +379,21 @@ watch(activeField, (field) => {
     }
 }, { deep: true })
 </script>
+<style scoped>
+.slide-left-enter-active,
+.slide-right-enter-active,
+.slide-left-leave-active,
+.slide-right-leave-active {
+  transition: transform 0.3s;
+}
+
+.slide-left-enter,
+.slide-right-leave-to {
+  transform: translateX(100%);
+}
+
+.slide-right-enter,
+.slide-left-leave-to {
+  transform: translateX(-100%);
+}
+</style>
