@@ -247,40 +247,46 @@ describe('Form navigation test', () => {
     }
   }
 
-  it('Navigates to the next page when two fields are present', async () => {
-    // Arrange
-    const form = mount(FormComponent, testForm)
-    // Act
-
-    await waiting(form);
-
-    expect((await header(form)).text()).toMatch('First page')
-    // Assert
-    await nextBtn(form).trigger('click')
-
-    await waiting(form);
-
-    expect((await header(form)).text()).toMatch('Second page')
-  })
-
-  it('Navigates to the previous page when triggered on the second page', async () => {
+  it('Navigates the form from the first page to the last page and back to the first page', async () => {
       // Arrange
-      const form = mount(FormComponent, testForm)
-      // Act
+      const form = mount(FormComponent, {
+        props: {  
+          fields: [
+            {
+              id: "first_page",
+              helpText: "First page",
+              type: "Text",
+              isRequired: () => false
+            },
+            {
+              id: "second_page",
+              helpText: "Second page",
+              type: "Text",
+              isRequired: () => false
+            },
+            {
+              id: "third_page",
+              helpText: "Third page",
+              type: "Text",
+              isRequired: () => false
+            }
+          ],
+          onFinish: () => { /** N/A */ }
+      }
+      })
+      // Advance pages forward till you hit the last page
+      for(const page of ['First page', 'Second page', 'Third page']) {
+        await waiting(form);
+        expect((await header(form)).text()).toMatch(page);
+        (await nextBtn(form)).trigger('click')
+      }
 
-      await waiting(form);
-
-      expect((await header(form)).text()).toMatch('First page');
-      (await nextBtn(form)).trigger('click')
-
-      await waiting(form);
-
-      expect((await header(form)).text()).toMatch('Second page');
-      (await backBtn(form)).trigger('click')
-
-      await waiting(form);
-  
-      expect((await header(form)).text()).toMatch('First page')    
+      // advance pages forward till you hit the first page
+      for(const page of ['Third page', 'Second page', 'First page']) {
+        await waiting(form);
+        expect((await header(form)).text()).toMatch(page);
+        (await backBtn(form)).trigger('click')
+      } 
   })
 
   it('Finishes the form when end of form is reached', async () => {
