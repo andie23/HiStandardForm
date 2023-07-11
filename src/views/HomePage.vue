@@ -39,14 +39,16 @@
           type: 'Text',
           isRequired: () => true,
           buttons: {
-          'custom': {
-            index: 1,
-            visible: true,
-            slot: 'end',
-            name: 'Custom button',
-            action: () => undefined
+            custom: {
+              index: 1,
+              visible: true,
+              slot: 'end',
+              name: 'Custom button',
+              action: (fs, allfields) => {
+                fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
+              }
+            }
           }
-        }
         }
       ]"
     ></TouchForm>

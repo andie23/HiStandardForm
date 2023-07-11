@@ -2,6 +2,9 @@
     <div field-test-id="select-field">
         <ion-item lines="none">
             <ion-input
+                :debounce="550"
+                ref="inputFilter"
+                data-test="select-filter"
                 class="input-with-border"
                 :value="fs?.meta?.filter"
                 :placeholder="fs?.meta?.placeholder||'Search list'"
@@ -19,14 +22,13 @@
                             }
                         })
                     }
-                }"
-            />
+                }"/>
         </ion-item>
         <ion-chip @click="fs?.buttons?.clear.action()" color="primary" v-if="fs?.rawValue">
             {{ fs?.rawValue }}
             <ion-icon :icon="close"></ion-icon>
         </ion-chip>
-        <ion-card v-if="!computedOptions.length" class="ion-text-center">
+        <ion-card data-test="empty-result" v-if="!computedOptions.length" class="ion-text-center">
             <ion-card-header>
                 <ion-card-title>List is empty!</ion-card-title>
             </ion-card-header>
@@ -34,13 +36,13 @@
                 <ion-icon color="warning" size="large" :icon="warning"></ion-icon>
             </ion-card-content>
         </ion-card>
-        <ion-radio-group :value="fs?.rawValue" @ion-change="(e) => onUpdate(e.detail.value)">
-            <ion-item  v-for="(option, index) in computedOptions" :key="index">
+        <ion-radio-group :value="fs?.valueOption" @ion-change="(e) => onUpdate(e.detail.value)">
+            <ion-item data-test="list-items"  v-for="(option, index) in computedOptions" :key="index">
                 <ion-radio
                     :class="{ 'error-border' : fs?.hasErrors }"
                     class="ion-padding" 
-                    style="width:50px;height:50px;" 
-                    :value="option.label">
+                    style="width:50px;height:50px;"
+                    :value="option">
                 </ion-radio>
                 <ion-label class="ion-text-wrap">
                     {{ option.label }}
@@ -64,7 +66,7 @@ import {
     IonCardTitle
 } from "@ionic/vue"
 import { close, warning } from "ionicons/icons"
-import { FieldState, Option } from '@/interfaces';
+import { FieldState } from '@/interfaces';
 import { PropType, computed } from 'vue';
 import { search } from '@/utils'
 
@@ -86,14 +88,13 @@ const computedOptions = computed(()=> {
     return props.fs?.options||[]
 })
 
-function onUpdate(value: any) {
-    if (props.update && Array.isArray(props.fs?.options)) {
-        const valueOption = props.fs?.options?.find((option: Option) => option.label === value)
+function onUpdate(valueOption: any) {
+    if (props.update) {
         props.update({
             error: undefined,
             hasErrors: false,
             hasValue: valueOption ? true : false,
-            rawValue: value,
+            rawValue: valueOption?.label || '',
             formattedValue: valueOption?.label||'',
             valueOption,
             meta: {

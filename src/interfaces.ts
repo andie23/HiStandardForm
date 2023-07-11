@@ -214,7 +214,7 @@ export interface TouchButton {
      * @param fields 
      * @returns 
      */
-    action: (fields?: Record<string, FieldState>, params?: any) => Record<string, FieldState>|void
+    action: (activeField?: FieldState, fields?: Record<string, FieldState>, params?: any) => { fieldState: FieldState, allFields: Record<string, FieldState> } |void
 }
 
 /**

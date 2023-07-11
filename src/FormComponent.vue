@@ -17,7 +17,7 @@
             </ion-toolbar>
         </ion-header>
         <ion-content>
-            <div v-if="activeField && activeField.type">
+            <div class="ion-padding" v-if="activeField && activeField.type">
                 <component
                     data-test="form-element"
                     :is="componentField"
@@ -117,10 +117,8 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 index: -1000,
                 visible: false,
                 name: "Mounts a field",
-                action: (_, params: any) => {
-                    if (params && params.fs) {
-                        mountField(params.fs)
-                    }
+                action: (fs, all, params: any) => {
+                    if (params && params.fs) mountField(params.fs)
                 }
             },
             'cancel': {
@@ -224,7 +222,7 @@ async function onEvent(event: FieldEvent, fs: FieldState): Promise<FieldState> {
     let fieldState = {...fs}
     if (fieldState._field.onEvent) {
         const output: any = (await fieldState._field.onEvent(event, fs, data))||{}
-        fieldState = { ...fs, ...(output?.activeField) }
+        fieldState = { ...fs, ...(output?.activeField||{}) }
         allFields.value = { ...allFields.value, ...(output?.allFields||{})}
     }
     return fieldState
@@ -243,7 +241,6 @@ async function mountField(newField: FieldState) {
         fs.options = await fs._field.options(fs, allFields.value)
     }
     activeField.value = await onEvent('onload', fs)
-    
 }
 
 /**
@@ -316,9 +313,12 @@ async function next() {
  * @param btn 
 */
 async function onBtnAction(btn: TouchButton) {
-    const updatedFields = await btn.action(allFields.value||{})
-    if (updatedFields != undefined) {
-        allFields.value = {...allFields.value, ...updatedFields}
+    if (activeField.value) {
+        const updatedFields = await btn.action(activeField.value, allFields.value||{})
+        if (updatedFields != undefined) {
+            activeField.value = { ...activeField.value, ...(updatedFields.fieldState||{})}
+            allFields.value = {...allFields.value, ...(updatedFields.allFields||{})}
+        }
     }
 }
 
