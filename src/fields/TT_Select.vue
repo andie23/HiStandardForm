@@ -38,15 +38,9 @@
         </ion-card>
         <ion-radio-group :value="fs?.valueOption" @ion-change="(e) => onUpdate(e.detail.value)">
             <ion-item data-test="list-items"  v-for="(option, index) in computedOptions" :key="index">
-                <ion-radio
-                    :class="{ 'error-border' : fs?.hasErrors }"
-                    class="ion-padding" 
-                    style="width:50px;height:50px;"
-                    :value="option">
-                </ion-radio>
-                <ion-label class="ion-text-wrap">
+                <ion-radio :class="{ 'error-border' : fs?.hasErrors }" :value="option">
                     {{ option.label }}
-                </ion-label>
+                </ion-radio>
             </ion-item>
         </ion-radio-group>
     </div>
@@ -113,7 +107,6 @@ function onUpdate(valueOption: any) {
   padding-left: 10px!important;
 }
 .error-border {
-    border-radius: 20px;
-    border: 2px solid #ff1d1d;
+    color:#c12323;
 }
 </style>
