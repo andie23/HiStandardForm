@@ -2,11 +2,10 @@
     <div field-test-id="select-field">
         <ion-item lines="none">
             <ion-input
-                :debounce="550"
-                ref="inputFilter"
+                :debounce="250"
                 data-test="select-filter"
                 class="input-with-border"
-                :value="fs?.meta?.filter"
+                :value="fs?.rawValue"
                 :placeholder="fs?.meta?.placeholder||'Search list'"
                 :type="fs?.meta?.type||'text'"
                 :min="fs?.meta?.min"
@@ -16,16 +15,13 @@
                 @ion-input="(e) => {
                     if (props.update) {
                         props.update({
-                            meta: {
-                                ...(fs?.meta||{}),
-                                filter: e.detail.value
-                            }
+                            rawValue: e.detail.value
                         })
                     }
                 }"/>
         </ion-item>
-        <ion-chip @click="fs?.buttons?.clear.action()" color="primary" v-if="fs?.rawValue">
-            {{ fs?.rawValue }}
+        <ion-chip @click="fs?.buttons?.clear.action()" color="primary" v-if="fs?.formattedValue">
+            {{ fs?.formattedValue }}
             <ion-icon :icon="close"></ion-icon>
         </ion-chip>
         <ion-card data-test="empty-result" v-if="!computedOptions.length" class="ion-text-center">
@@ -50,7 +46,6 @@ import {
     IonIcon,
     IonRadio,
     IonRadioGroup,
-    IonLabel,
     IonItem,
     IonInput,
     IonChip,
@@ -61,7 +56,7 @@ import {
 } from "@ionic/vue"
 import { close, warning } from "ionicons/icons"
 import { FieldState } from '@/interfaces';
-import { PropType, computed } from 'vue';
+import { PropType, computed, watch } from 'vue';
 import { search } from '@/utils'
 
 const props = defineProps({
@@ -76,8 +71,8 @@ const props = defineProps({
 })
 
 const computedOptions = computed(()=> {
-    if (props.fs?.meta?.filter) {
-        return search(props.fs?.meta?.filter , props.fs?.options||[], ['label'])
+    if (props.fs?.rawValue) {
+        return search(props.fs?.rawValue , props.fs?.options||[], ['label'])
     }
     return props.fs?.options||[]
 })
@@ -85,19 +80,28 @@ const computedOptions = computed(()=> {
 function onUpdate(valueOption: any) {
     if (props.update) {
         props.update({
+            rawValue: '',
             error: undefined,
             hasErrors: false,
             hasValue: valueOption ? true : false,
-            rawValue: valueOption?.label || '',
             formattedValue: valueOption?.label||'',
-            valueOption,
-            meta: {
-                ...(props.fs?.meta||{}),
-                filter: ''
-            }
+            valueOption
         })
     }
 }
+
+watch(() => props.fs, (fs) => {
+    if (fs && !fs?.virtualKeyboard?.length && props.update) {
+        props.update({
+            virtualKeyboard: [
+                ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+                ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', "'"],
+                ['z', 'x', 'c', 'v', 'b', 'n', 'm',',', '.', 'A-Z']
+            ],
+            showVirtualKeyboard: true
+        })
+    }
+}, { immediate: true, deep: true })
 </script>
 
 <style scoped>

@@ -3,18 +3,15 @@
         <ion-item lines="none" class="ion-padding">
             <ion-input
                 class="input-with-border"
-                :class="{
-                    'error-border': fs?.hasErrors
-                }"
                 :value="fs?.rawValue"
                 @ion-input="(e) => onUpdate(e.target.value)"
+                :class="{ 'error-border': fs?.hasErrors }"
                 :placeholder="fs?.meta?.placeholder||'Write something...'"
                 :type="fs?.meta?.type||'text'"
                 :min="fs?.meta?.min"
                 :max="fs?.meta?.max"
                 :minlength="fs?.meta?.minlength"
                 :maxlength="fs?.meta?.maxlength"
-                :error-text="fs?.error"
             />
         </ion-item>
     </div>
@@ -25,7 +22,7 @@ import {
     IonInput
 } from "@ionic/vue"
 import { FieldState } from '@/interfaces';
-import { PropType } from 'vue';
+import { PropType, watch } from 'vue';
 
 const props = defineProps({
     fs: {
@@ -52,6 +49,24 @@ function onUpdate(value: any) {
         })
     }
 }
+
+watch(() => props.fs, (fs) => {
+    if (fs) {
+        if (!fs?.virtualKeyboard?.length && props.update) {
+            props.update({
+                virtualKeyboard: [
+                    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+                    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', "'"],
+                    ['z', 'x', 'c', 'v', 'b', 'n', 'm',',', '.', 'A-Z']
+                ],
+                showVirtualKeyboard: true
+            })
+        }
+        if (fs.rawValue != fs.valueOption?.label) {
+            onUpdate(fs.rawValue)
+        }
+    }
+}, { immediate: true, deep: true })
 </script>
 
 <style scoped>

@@ -18,18 +18,23 @@
         </ion-header>
         <ion-content>
             <div class="ion-padding" v-if="activeField && activeField.type">
-                <transition :name="slideAnimationDirection">
-                    <component
-                        data-test="form-element"
-                        :is="componentField"
-                        :fs="activeField"
-                        :key="activeField.id||activeField.index||'-1'"
-                        :update="onUpdate">
-                    </component>
-                </transition>
+                <component
+                    data-test="form-element"
+                    :is="componentField"
+                    :fs="activeField"
+                    :key="activeField.id||activeField.index||'-1'"
+                    :update="onUpdate">
+                </component>
             </div>
         </ion-content>
         <ion-footer>
+            <ion-toolbar style="padding: 8px;" v-if="activeField && activeField.showVirtualKeyboard">
+                <keyboard-component 
+                    :fs="activeField" 
+                    :update="onUpdate"
+                    v-if="activeField.virtualKeyboard?.length" 
+                />
+            </ion-toolbar>
             <ion-toolbar color="dark" data-test="footer">
                 <ion-button
                     data-test="button"
@@ -62,6 +67,7 @@ import {
 import fieldsComponents from "./fields/FieldIndex"
 import { PropType, computed, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
+import KeyboardComponent from "./KeyboardComponent.vue";
 
 const props = defineProps({
     fields: {
@@ -76,8 +82,6 @@ const props = defineProps({
         required: true
     }
 })
-
-const slideAnimationDirection = ref<'slide-left'|'slide-right'>('slide-right')
 
 const componentField = computed(() => {
     if (activeField.value && typeof activeField.value?.type === 'string') {
@@ -116,6 +120,9 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         hasErrors: false,
         hasValue: false,
         meta: field.meta,
+        virtualKeyboardBuffer: [],
+        virtualKeyboard: field.virtualKeyboard||[],
+        showVirtualKeyboard: false,
         buttons: {
             'mount': {
                 index: -1000,
@@ -306,7 +313,6 @@ async function next() {
             allFields.value[id].available = (await condition(allFields.value))||false
         }
         if (allFields.value[id].available) {
-            slideAnimationDirection.value = 'slide-left'
             return mountField(allFields.value[id])
         }
     }
@@ -345,7 +351,6 @@ function back() {
         if (startingIndex === i) continue
         const id = fields[i]
         if (allFields.value[id].available) {
-            slideAnimationDirection.value = 'slide-right'
             return mountField(allFields.value[id])
         }
     }
@@ -379,21 +384,3 @@ watch(activeField, (field) => {
     }
 }, { deep: true })
 </script>
-<style scoped>
-.slide-left-enter-active,
-.slide-right-enter-active,
-.slide-left-leave-active,
-.slide-right-leave-active {
-  transition: transform 0.3s;
-}
-
-.slide-left-enter,
-.slide-right-leave-to {
-  transform: translateX(100%);
-}
-
-.slide-right-enter,
-.slide-left-leave-to {
-  transform: translateX(-100%);
-}
-</style>

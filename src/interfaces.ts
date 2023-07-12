@@ -171,8 +171,24 @@ export interface FieldState {
     */
     tags?: string[];
     /**
-     * Tracks field buttons
+     * Virtual keyboard on display
+    */
+    virtualKeyboard?: any[];
+    /**
+     * Toggles visibility of the virtual keyboard
      */
+    showVirtualKeyboard?: boolean;
+    /**
+     * HTML element the virtual keyboard writes to
+     */
+    virtualKeyboardRefInputId?: any;
+    /**
+     * Virtual keyboard input buffer
+     */
+    virtualKeyboardBuffer?: any;
+    /**
+     * Tracks field buttons
+    */
     buttons?: Record<string, TouchButton>;
     /**
      * Track instance of the field
@@ -237,6 +253,10 @@ export interface TouchFieldV2 {
      * Defines type of component to render on the screen
      */
     type: TouchV2Fields;
+    /**
+     * Virtual keyboard on display
+     */
+    virtualKeyboard?: any[];
     /**
      * Hook runs once when the field is first loaded into view. 
      * Use this to run initiation code to setup the FieldState

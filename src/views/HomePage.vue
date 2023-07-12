@@ -35,7 +35,58 @@
         },
         {
           id: 'hello_world',
-          helpText: 'Hello World',
+          helpText: 'Hello World 1',
+          type: 'Text',
+          isRequired: () => true,
+          buttons: {
+            custom: {
+              index: 1,
+              visible: true,
+              slot: 'end',
+              name: 'Custom button',
+              action: (fs, allfields) => {
+                fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
+              }
+            }
+          }
+        },
+        {
+          id: 'hello_world2',
+          helpText: 'Hello World 2',
+          type: 'Text',
+          isRequired: () => true,
+          buttons: {
+            custom: {
+              index: 1,
+              visible: true,
+              slot: 'end',
+              name: 'Custom button',
+              action: (fs, allfields) => {
+                fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
+              }
+            }
+          }
+        },
+        {
+          id: 'hello_world3',
+          helpText: 'Hello World 3',
+          type: 'Text',
+          isRequired: () => true,
+          buttons: {
+            custom: {
+              index: 1,
+              visible: true,
+              slot: 'end',
+              name: 'Custom button',
+              action: (fs, allfields) => {
+                fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
+              }
+            }
+          }
+        },
+        {
+          id: 'last_one',
+          helpText: 'Hello World 4',
           type: 'Text',
           isRequired: () => true,
           buttons: {
