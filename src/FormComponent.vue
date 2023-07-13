@@ -87,7 +87,7 @@ const componentField = computed(() => {
     if (activeField.value && typeof activeField.value?.type === 'string') {
         return fieldsComponents[activeField.value?.type]
     }
-    return ''
+    return activeField.value?.type
 })
 
 // Keeps state for all fields

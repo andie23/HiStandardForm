@@ -1,3 +1,4 @@
+import { Component } from "vue";
 /**
  * Data input references
  */
@@ -85,7 +86,7 @@ export interface FieldState {
     /**
      * Component name that renders on the screen
      */
-    type?: TouchV2Fields;
+    type?: TouchV2Fields | Component;
     /**
      * Flag that determines whether the value can be modified or not
      */
@@ -252,7 +253,7 @@ export interface TouchFieldV2 {
     /**
      * Defines type of component to render on the screen
      */
-    type: TouchV2Fields;
+    type: TouchV2Fields|Component;
     /**
      * Virtual keyboard on display
      */
