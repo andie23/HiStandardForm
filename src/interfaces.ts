@@ -231,6 +231,11 @@ export interface TouchButton {
      */
     disabled?: boolean;
     /**
+     * Use this hook to manipulate button properties before it's rendered 
+     * on the screen
+     */
+    onRender?: (ref: TouchButton) => Record<string, any>; 
+    /**
      * 
      * @param fields 
      * @returns 

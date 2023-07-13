@@ -97,7 +97,14 @@ const activeField = ref<FieldState>()
 const activeFieldButtons = computed(() => {
     const buttons: Record<string, TouchButton> = activeField.value?.buttons||{}
     return Object.keys(buttons)
-        .map((id) => ({id, ...buttons[id]}))
+        .map(id => {
+            let button = { id, ...buttons[id] }
+            if (button.onRender) {
+                const out = button.onRender(button)
+                button = { ...button, ...out }
+            }
+            return button
+        })
         .filter(btn => btn.visible)
         .sort((a, b) => a.index - b.index)
 })
@@ -137,8 +144,9 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 slot: 'start',
                 disabled: false,
                 action: () => { 
-                    cancel() 
-                }
+                    cancel()
+                },
+                onRender: () => ({ disabled: typeof props.onCancel != 'function' }),
             },
             'clear': {
                 index: 2001,
@@ -158,8 +166,16 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 visible: true,
                 slot: 'end',
                 disabled: false,
+                onRender: () => {
+                    const hasAvailableFields = Object.keys(allFields.value)
+                        .map(k => allFields.value[k])
+                        .sort((a: FieldState, b: FieldState) => (a?.index||0) - (b?.index||0))
+                        .filter((fs: any) => fs.index < (activeField.value?.index||0))
+                        .some((fs: any) => fs.available)
+                    return { disabled : !hasAvailableFields }
+                },
                 action: () => { 
-                    back() 
+                    back()
                 }
             },
             'next': {
@@ -169,8 +185,8 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 visible: true,
                 slot: 'end',
                 disabled: false,
-                action: () => { 
-                    next() 
+                action: () => {
+                    next()
                 }
             }, ...(field.buttons||{}),
         },
