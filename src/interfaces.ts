@@ -315,7 +315,7 @@ export interface TouchFieldV2 {
      * @param fields
      * @returns
      */
-    onEvent?: (state: FieldEvent, thisField: FieldState, allFields: Record<string, FieldState>) => { allFields: Record<string, FieldState>, activeField: FieldState }|void;
+    onEvent?: (state: FieldEvent, thisField: FieldState, allFields: Record<string, FieldState>) => { allFields?: Record<string, FieldState>, activeField?: FieldState }|void;
     /**
      * Use this to transform value data
      * @param thisField 
