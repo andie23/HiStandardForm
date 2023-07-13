@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import FormComponent from '@/FormComponent.vue'
 import { sleep } from "@/utils"
 import { TouchFieldV2 } from '@/interfaces';
+import { defineAsyncComponent } from 'vue';
 
 const waiting = async (form: any) => {
   await sleep(500);
@@ -179,6 +180,25 @@ describe('Form rendering test', () => {
     expect((await header(form)).text()).toMatch('Alternative text preset')
 
     expect((await errorSection(form)).text()).toMatch('Yay!')
+  })
+
+  it('It supports custom imported components', async () => {
+    const form = mount(FormComponent, {
+      props: {
+        fields: [
+          {
+            id: "custom_component",
+            helpText: "Custom component",
+            type: defineAsyncComponent(() => import('@/fields/TT_TextInput.vue'))
+          }
+        ]
+      },
+      onFinish: () => undefined
+    })
+
+    await waiting(form)
+
+    expect((await form.get('[data-test="form-element"]'))).toBeDefined()
   })
 })
 
