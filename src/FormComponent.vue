@@ -69,8 +69,6 @@ import { PropType, computed, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
 import KeyboardComponent from "./KeyboardComponent.vue";
 
-const formComponentDefinitions: Record<string, any> = fieldsComponents
-
 const props = defineProps({
     fields: {
         type: Object as PropType<TouchFieldV2[]>,
@@ -84,6 +82,8 @@ const props = defineProps({
         required: true
     }
 })
+
+const formComponentDefinitions: Record<string, any> = fieldsComponents
 
 const componentField = computed(() => formComponentDefinitions[activeField.value?.type||''])
 
@@ -108,7 +108,6 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         error: '',
         id: field.id,
         _field: field,
-        type: typeof field.type === 'function' ? field.id as any : field.type,
         proxyID: field.proxyID,
         helpText: field.helpText,
         initiated: false,
@@ -120,6 +119,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         virtualKeyboardBuffer: [],
         virtualKeyboard: field.virtualKeyboard||[],
         showVirtualKeyboard: false,
+        type: typeof field.type === 'function' ? field.id as any : field.type,
         buttons: {
             'mount': {
                 index: -1000,
@@ -309,7 +309,7 @@ async function next() {
         allFields.value[id] = await onInitField(allFields.value[id])
         if (typeof allFields.value[id]._field?.condition === 'function') {
             allFields.value[id] = await onEvent('onCondition', allFields.value[id])
-            const condition: any = allFields.value[id]!._field!.condition
+            const condition: any = allFields.value[id]._field.condition
             allFields.value[id].available = (await condition(allFields.value))||false
         }
         if (allFields.value[id].available) {
@@ -337,8 +337,7 @@ async function onBtnAction(btn: TouchButton) {
  * Cancel action based on configured prop
 */
 function cancel() {
-    if (typeof props.onCancel === 'function') 
-        props.onCancel()
+    if (typeof props.onCancel === 'function') props.onCancel()
 }
 
 /**
