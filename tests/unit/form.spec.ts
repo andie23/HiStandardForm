@@ -189,11 +189,11 @@ describe('Form rendering test', () => {
           {
             id: "custom_component",
             helpText: "Custom component",
-            type: defineAsyncComponent(() => import('@/fields/TT_TextInput.vue'))
+            type: () => defineAsyncComponent(() => import('@/fields/TT_TextInput.vue'))
           }
-        ]
+        ],
+        onFinish: () => undefined
       },
-      onFinish: () => undefined
     })
 
     await waiting(form)

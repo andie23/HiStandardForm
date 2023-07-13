@@ -69,6 +69,8 @@ import { PropType, computed, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
 import KeyboardComponent from "./KeyboardComponent.vue";
 
+const formComponentDefinitions: Record<string, any> = fieldsComponents
+
 const props = defineProps({
     fields: {
         type: Object as PropType<TouchFieldV2[]>,
@@ -85,7 +87,7 @@ const props = defineProps({
 
 const componentField = computed(() => {
     if (activeField.value && typeof activeField.value?.type === 'string') {
-        return fieldsComponents[activeField.value?.type]
+        return formComponentDefinitions[activeField.value?.type]
     }
     return activeField.value?.type
 })
@@ -111,7 +113,7 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         error: '',
         id: field.id,
         _field: field,
-        type: field.type,
+        type: typeof field.type === 'function' ? field.id as any : field.type,
         proxyID: field.proxyID,
         helpText: field.helpText,
         initiated: false,
@@ -192,6 +194,9 @@ async function initForm(fields: TouchFieldV2[]) {
         // initialize default state for proxyID with the first instance having that ID
         if (field.proxyID && !allFields.value[field.proxyID]) {
            allFields.value[field.proxyID] = allFields.value[field.id]
+        }
+        if (typeof field.type === 'function') {
+            formComponentDefinitions[field.id] = field.type()
         }
     }
 }

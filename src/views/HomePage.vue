@@ -20,7 +20,13 @@ const fields: TouchFieldV2[] = [
     id: 'custom_component',
     helpText: "CUstom component",
     isRequired: () => false,
-    type: defineAsyncComponent(() => import('../fields/TT_Barcode.vue')),
+    type: () => defineAsyncComponent(() => import('@/fields/TT_Barcode.vue'))
+  },
+  {
+    id: 'custom_component_1',
+    helpText: "CUstom component 2",
+    isRequired: () => false,
+    type: () => defineAsyncComponent(() => import('@/fields/TT_Barcode.vue'))
   },
   {
     id: 'second_page',

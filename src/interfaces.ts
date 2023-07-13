@@ -1,4 +1,8 @@
 import { Component } from "vue";
+
+
+export type CustomFieldType = () => Component
+
 /**
  * Data input references
  */
@@ -86,7 +90,7 @@ export interface FieldState {
     /**
      * Component name that renders on the screen
      */
-    type?: TouchV2Fields | Component;
+    type?: TouchV2Fields;
     /**
      * Flag that determines whether the value can be modified or not
      */
@@ -253,7 +257,7 @@ export interface TouchFieldV2 {
     /**
      * Defines type of component to render on the screen
      */
-    type: TouchV2Fields|Component;
+    type: TouchV2Fields | CustomFieldType;
     /**
      * Virtual keyboard on display
      */
