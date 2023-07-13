@@ -85,12 +85,7 @@ const props = defineProps({
     }
 })
 
-const componentField = computed(() => {
-    if (activeField.value && typeof activeField.value?.type === 'string') {
-        return formComponentDefinitions[activeField.value?.type]
-    }
-    return activeField.value?.type
-})
+const componentField = computed(() => formComponentDefinitions[activeField.value?.type||''])
 
 // Keeps state for all fields
 const allFields = ref<Record<string, FieldState>>({})
