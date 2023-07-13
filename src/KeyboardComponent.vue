@@ -4,6 +4,7 @@
       <td style="padding: 2px;" v-for="(btnKey, btnIndex) in row" :key="`btn-${btnIndex}`">
         <ion-button
             v-if="btnKey"
+            :class="`btn-${btnKey}`"
             style="font-size:1.6rem; width:58px;height:58px;font-weight: bold!important;"
             @click="onKeypress(btnKey)">
             {{ btnKey }}
@@ -78,3 +79,8 @@ function onKeypress(key: string) {
   })
 }
 </script>
+<style scoped>
+.btn-Unknown, .btn-Space, .btn-Delete {
+  width: 170px!important;
+}
+</style>

@@ -94,9 +94,9 @@ watch(() => props.fs, (fs) => {
     if (fs && !fs?.virtualKeyboard?.length && props.update) {
         props.update({
             virtualKeyboard: [
-                ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-                ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', "'"],
-                ['z', 'x', 'c', 'v', 'b', 'n', 'm',',', '.', 'A-Z']
+                ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'Delete','?123'],
+                ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', "'", 'Unknown'],
+                ['z', 'x', 'c', 'v', 'b', 'n', 'm',',', '.', 'A-Z', 'Space']
             ],
             showVirtualKeyboard: true
         })
