@@ -17,6 +17,11 @@ import { defineAsyncComponent } from 'vue';
 
 const fields: TouchFieldV2[] = [
   {
+    id: 'calendar_selection',
+    helpText: "Select date",
+    type: 'Calendar'
+  },
+  {
     id: 'multiple_select',
     helpText: "Select multiple things",
     type: 'MultipleSelect',
