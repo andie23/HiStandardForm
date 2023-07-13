@@ -125,8 +125,8 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
                 index: -1000,
                 visible: false,
                 name: "Mounts a field",
-                action: (f, a, params: any) => {
-                    if (params && params.fs) mountField(params.fs)
+                action: (f, a, mountingField) => {
+                    if (a![mountingField]) mountField(a![mountingField])
                 }
             },
             'cancel': {
