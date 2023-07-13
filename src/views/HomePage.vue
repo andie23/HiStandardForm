@@ -17,14 +17,26 @@ import { defineAsyncComponent } from 'vue';
 
 const fields: TouchFieldV2[] = [
   {
-    id: 'custom_component',
-    helpText: "CUstom component",
-    isRequired: () => false,
-    type: () => defineAsyncComponent(() => import('@/fields/TT_Barcode.vue'))
+    id: 'multiple_select',
+    helpText: "Select multiple things",
+    type: 'MultipleSelect',
+    options: () => {
+      return [
+        { label: "First thing", value: 1 },
+        { label: "Second thing", value: 2 },
+        { label: "Third thing", value: 3 },
+        { label: "Fourth thing", value: 4 }
+      ]
+    }
   },
   {
-    id: 'custom_component_1',
-    helpText: "CUstom component 2",
+    id: 'numbers_only',
+    helpText: "Numbers only",
+    type: 'Number'
+  },
+  {
+    id: 'custom_component',
+    helpText: "CUstom component",
     isRequired: () => false,
     type: () => defineAsyncComponent(() => import('@/fields/TT_Barcode.vue'))
   },

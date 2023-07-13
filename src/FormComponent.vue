@@ -248,7 +248,7 @@ async function mountField(newField: FieldState) {
     if (fs._field.isRequired) {
         fs.isRequired = await fs._field.isRequired(fs, allFields.value||{})
     }
-    if (fs._field.options) {
+    if (!fs.options?.length && fs._field.options) {
         fs.options = await fs._field.options(fs, allFields.value)
     }
     activeField.value = await onEvent('onload', fs)
