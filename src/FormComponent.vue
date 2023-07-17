@@ -65,7 +65,7 @@ import {
     IonChip
 } from "@ionic/vue"
 import fieldsComponents from "./fields/FieldIndex"
-import { PropType, computed, ref, watch } from 'vue';
+import { PropType, computed, defineAsyncComponent, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
 import KeyboardComponent from "./KeyboardComponent.vue";
 
@@ -83,7 +83,11 @@ const props = defineProps({
     }
 })
 
-const formComponentDefinitions: Record<string, any> = fieldsComponents
+const formComponentDefinitions: Record<string, any> = Object.keys(fieldsComponents)
+    .reduce((comp: any, key: string) => {
+        comp[key] = defineAsyncComponent(() => import(`@/fields/${fieldsComponents[key]}`))
+        return comp
+    }, {})
 
 const componentField = computed(() => formComponentDefinitions[activeField.value?.type||''])
 

@@ -1,11 +1,10 @@
-import { defineAsyncComponent } from 'vue';
-
 export default {
-    'Text' : defineAsyncComponent(() => import('./TT_TextInput.vue')),
-    'Number': defineAsyncComponent(() => import('./TT_NumberInput.vue')),
-    'MultipleSelect': defineAsyncComponent(() => import('./TT_MultipleSelect.vue')),
-    'IP': defineAsyncComponent(() => import('./TT_IP.vue')),
-    'Calendar': defineAsyncComponent(() => import('./TT_Calender.vue')),
-    'Barcode': defineAsyncComponent(() => import('./TT_Barcode.vue')),
-    'Select' : defineAsyncComponent(() => import('./TT_Select.vue'))
-} as any
+    'Text': 'TT_TextInput.vue',
+    'Number': 'TT_NumberInput.vue',
+    'MultipleSelect': 'TT_MultipleSelect.vue',
+    'IP': 'TT_IP.vue',
+    'Calendar': 'TT_Calender.vue',
+    'Barcode': 'TT_Barcode.vue',
+    'Select': 'TT_Select.vue'
+  } as Record<string, string>
+  
