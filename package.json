@@ -13,7 +13,7 @@
     "name": "Andre Mfune",
     "email": "andiemfune@gmail.com"
   },
-  "keywords": ["Form builder", "Touchscreen form", "Vue form", "Tablet form", "Desktop form", "Easy Form builder"],
+  "keywords": [ "Ionic vue form", "Javascript form", "Form builder", "Touchscreen form", "Vue form", "Tablet form", "Desktop form", "Easy Form builder"],
   "displayName": "HiStandardForm",
   "dependencies": {
     "@capacitor/app": "5.0.3",
