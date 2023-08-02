@@ -107,6 +107,7 @@ watch(() => props.fs, (fs) => {
                 primaryVirtualKeyboard: QWERTY_LO,
                 secondaryVirtualKeyboard: FUNCTION_BUTTONS,
                 meta: {
+                    ...(fs.meta||{}),
                     initiated: true
                 }
             })

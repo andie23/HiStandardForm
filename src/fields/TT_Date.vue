@@ -110,7 +110,7 @@ watch(() => props.fs, (fs) => {
                     action: () => {
                         updateState({
                             meta: {
-                                ...props.fs?.meta,
+                                ...(props.fs?.meta||{}),
                                 date: dayjs().format('YYYY-MM-DD')
                             }
                         })

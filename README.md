@@ -9,4 +9,4 @@ unparalled easy of use and development.
 3. Custom fields
 
 
-Note: This product is still in alpha stage and is subjective to change.
+Note: This package is still work in progress and subjective to changes without notice

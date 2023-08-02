@@ -142,7 +142,7 @@ watch(() => props.fs, (fs) => {
                         const now = new Date();
                         updateState({
                             meta: {
-                                ...props.fs?.meta,
+                                ...(props.fs?.meta||{}),
                                 hours: now.getHours(),
                                 minutes: now.getMinutes() 
                             }

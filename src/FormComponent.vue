@@ -398,6 +398,18 @@ async function beforeNext(field: FieldState) {
     return {ok: true, fs}
 }
 
+async function resolveComputedValues() {
+    const computedData: Record<string, any> = {}
+    for (const id in allFields.value) {
+        const fs = allFields.value[id]
+        if (typeof fs._field.computedValue === 'function') {
+            computedData[id] = await fs._field.computedValue(fs, allFields.value)
+            allFields.value[id].computedValue = computedData[id]
+        }
+    }
+    return computedData
+}
+
 /**
  * Hook that is triggered when form entry is complete
 */
@@ -421,7 +433,8 @@ async function finish() {
     }
     if (typeof props.onFinish === 'function') {
         try {
-            await props.onFinish(allFields.value)
+            const computedData = await resolveComputedValues()
+            await props.onFinish(allFields.value, computedData)
         } catch (e) {
             toast('Failed to save form', 'danger')
         }

@@ -14,14 +14,16 @@
     "email": "andiemfune@gmail.com"
   },
   "keywords": [
+    "Ionic form builder",
     "Ionic vue form",
     "Javascript form",
     "Form builder",
     "Touchscreen form",
-    "Vue form",
-    "Tablet form",
-    "Desktop form",
-    "Easy Form builder"
+    "Vue form builder",
+    "Tablet form builder",
+    "Desktop form builder",
+    "Easy Form builder",
+    "Multistep form"
   ],
   "displayName": "HiStandardForm",
   "dependencies": {
