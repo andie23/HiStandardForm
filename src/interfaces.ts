@@ -6,23 +6,16 @@ export type CustomFieldType = () => Component
 /**
  * Data input references
  */
-export type TouchV2Fields = 
-    'Hidden' |
+export type TouchV2Fields =
     'Text' |
     'Number' |
     'Calendar' |
-    'Date' |
     'Select' |
     'MultipleSelect' |
-    'Time' |
-    'Barcode' |
-    'IP' |
-    'Notes' |
-    'Summary' |
-    'Banner' |
-    'YesOrNo' |
-    'MultiYesOrNo'|
-    'DateEstimate'
+    'MultiYesNo' |
+    'YesNo' | 
+    'Date' |
+    'Time'
 
 /**
  * Event triggered by the field
@@ -68,6 +61,10 @@ export interface Option {
      * Flag to quickly identify if a field has an error
      */
     hasError?: boolean;
+    /**
+     * Check whether field is mandatory or not
+     */
+    required?: boolean;
     /**
      * Field's metadata
      */
@@ -140,10 +137,6 @@ export interface FieldState {
      */
     formattedValue?: string;
     /**
-     * Alternatively defines a list of options
-     */
-    strOptions?: string[];
-    /**
      * Tracks selection list
      */
     options?: Option[];
@@ -172,25 +165,27 @@ export interface FieldState {
      */
     canNext?: boolean;
     /**
-     * For grouping related data together
-    */
-    tags?: string[];
+     * Left handside virtual keyboard keys
+     */
+    primaryVirtualKeyboard?: Array<string[]>;
     /**
-     * Virtual keyboard on display
-    */
-    virtualKeyboard?: any[];
+     * Right handside virtual keyboard keys
+     */
+    secondaryVirtualKeyboard?: Array<string[]>;
     /**
      * Toggles visibility of the virtual keyboard
      */
     showVirtualKeyboard?: boolean;
+    virtualKeyboardEnabled?: boolean;
     /**
      * HTML element the virtual keyboard writes to
      */
     virtualKeyboardRefInputId?: any;
     /**
-     * Virtual keyboard input buffer
+     * Keyboard layout names
      */
-    virtualKeyboardBuffer?: any;
+    virtualKeyboardLayoutSymbol?: '?123' | 'Qwerty' | 'A-Z';
+    capsLockActivatedVirtualKeyboard?: boolean;
     /**
      * Tracks field buttons
     */
@@ -264,9 +259,13 @@ export interface TouchFieldV2 {
      */
     type: TouchV2Fields | CustomFieldType;
     /**
-     * Virtual keyboard on display
+     * Left handside virtual keyboard keys
      */
-    virtualKeyboard?: any[];
+    primaryVirtualKeyboard?: Array<string[]>;
+    /**
+     * Right handside virtual keyboard keys
+     */
+    secondaryVirtualKeyboard?: Array<string[]>;
     /**
      * Hook runs once when the field is first loaded into view. 
      * Use this to run initiation code to setup the FieldState
@@ -320,7 +319,7 @@ export interface TouchFieldV2 {
      * @param fields
      * @returns
      */
-    onEvent?: (state: FieldEvent, thisField: FieldState, allFields: Record<string, FieldState>) => { allFields?: Record<string, FieldState>, activeField?: FieldState }|void;
+    onEvent?: (state: FieldEvent, thisField: FieldState, allFields: Record<string, FieldState>) => { allFields?: Record<string, FieldState>, activeField?: Record<string, string|number> }|void;
     /**
      * Use this to transform value data
      * @param thisField 

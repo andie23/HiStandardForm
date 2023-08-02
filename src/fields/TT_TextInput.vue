@@ -1,8 +1,8 @@
 <template>
-    <div field-test-id="text-field">
+    <div class="view-port-card" field-test-id="text-field">
         <ion-item lines="none" class="ion-padding">
             <ion-input
-                class="input-with-border"
+                class="text-input-box"
                 :value="fs?.rawValue"
                 @ion-input="(e) => onUpdate(e.target.value)"
                 :class="{ 'error-border': fs?.hasErrors }"
@@ -23,6 +23,7 @@ import {
 } from "@ionic/vue"
 import { FieldState } from '@/interfaces';
 import { PropType, watch } from 'vue';
+import { QWERTY_LO, FUNCTION_BUTTONS } from "@/VirtualKeyboard/KeyboardLayouts"
 
 const props = defineProps({
     fs: {
@@ -31,6 +32,7 @@ const props = defineProps({
     },
     update: {
         type: Function,
+        require: true
     }
 })
 
@@ -39,8 +41,8 @@ function onUpdate(value: any) {
         props.update({
             error: undefined,
             hasErrors: false,
-            hasValue: value ? true : false,
             rawValue: value,
+            hasValue: value ? true : false,
             formattedValue: value,
             valueOption: {
                 label: value,
@@ -52,30 +54,14 @@ function onUpdate(value: any) {
 
 watch(() => props.fs, (fs) => {
     if (fs) {
-        if (!fs?.virtualKeyboard?.length && props.update) {
+        if (!fs?.primaryVirtualKeyboard?.length && props.update) {
             props.update({
-                virtualKeyboard: [
-                    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-                    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', "'"],
-                    ['z', 'x', 'c', 'v', 'b', 'n', 'm',',', '.', 'A-Z']
-                ],
-                showVirtualKeyboard: true
+                virtualKeyboardLayoutSymbol: 'Qwerty',
+                primaryVirtualKeyboard: QWERTY_LO,
+                secondaryVirtualKeyboard: FUNCTION_BUTTONS
             })
         }
-        if (fs.rawValue != fs.valueOption?.label) {
-            onUpdate(fs.rawValue)
-        }
+        if (fs.rawValue != fs.valueOption?.label) onUpdate(fs.rawValue)
     }
 }, { immediate: true, deep: true })
 </script>
-
-<style scoped>
-.input-with-border {
-  border: 2px solid #ccc;
-  border-radius: 10px;
-  padding-left: 10px!important;
-}
-.error-border {
-    border: 2px solid #ff1d1d;
-}
-</style>

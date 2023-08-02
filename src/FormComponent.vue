@@ -1,7 +1,32 @@
 <template>
     <ion-page>
+        <ion-menu menu-id="app-menu" content-id="main-content" type="reveal">
+            <ion-header>
+                <ion-toolbar>
+                    <ion-title> History </ion-title>        
+                </ion-toolbar>
+            </ion-header>
+            <ion-content>
+                <ion-list>
+                    <ion-item
+                        :detail="true"
+                        class="hydrated"
+                        :disabled="activeField?.index === field?.index"
+                        v-for="(field, i) in navigationFields" :key="i"
+                        @click="onTeleport(field)">
+                        <ion-label :color="field.hasErrors ? 'danger' : ''"> 
+                            {{ `${i + 1}. ${field.helpText}` }} <ion-text v-if="field.isRequired">*</ion-text> :
+                            <small>{{ field.formattedValue||'(Empty)' }}</small>
+                        </ion-label>
+                    </ion-item>
+                </ion-list>
+            </ion-content>
+        </ion-menu>
         <ion-header>
             <ion-toolbar>
+                <ion-buttons slot="start">
+                    <ion-menu-button></ion-menu-button>
+                </ion-buttons>
                 <ion-title :color="activeField?.hasErrors ? 'danger' : ''" data-test="header">
                     {{ activeField?.helpText||'-' }}
                     <ion-text v-if="activeField?.isRequired" color="danger">
@@ -14,29 +39,65 @@
                         {{ activeField.error }}
                     </ion-chip>
                 </ion-title>
+                <ion-chip v-if="formLabel" slot="end">
+                    {{ formLabel }}
+                </ion-chip>
             </ion-toolbar>
         </ion-header>
-        <ion-content>
+        <ion-content id="main-content">
             <div class="ion-padding" v-if="activeField && activeField.type">
-                <component
-                    data-test="form-element"
-                    :is="componentField"
-                    :fs="activeField"
-                    :key="activeField.id||activeField.index||'-1'"
-                    :update="onUpdate">
-                </component>
+                <transition :name="transitionAnimationName">
+                    <component
+                        data-test="form-element"
+                        :is="componentField"
+                        :fs="activeField"
+                        :key="activeField.id||activeField.index||'-1'"
+                        :update="onUpdate">
+                    </component>
+                </transition>
             </div>
         </ion-content>
         <ion-footer>
-            <ion-toolbar style="padding: 8px;" v-if="activeField && activeField.showVirtualKeyboard">
-                <keyboard-component 
-                    :fs="activeField" 
+            <ion-toolbar 
+                color="light" 
+                style="padding: 3px;"
+                v-if="activeField?.primaryVirtualKeyboard?.length && activeField.virtualKeyboardEnabled && activeField.showVirtualKeyboard">
+                <keyboard-component
+                    slot="start"
+                    :keyboard-layout="activeField.primaryVirtualKeyboard||[]"
+                    :useUpperCase="activeField?.capsLockActivatedVirtualKeyboard||false"
+                    :fs="activeField"
                     :update="onUpdate"
-                    v-if="activeField.virtualKeyboard?.length" 
+                    keySize="fixed"
                 />
+                <keyboard-component
+                    v-if="activeField?.secondaryVirtualKeyboard?.length"
+                    :keyboard-layout="activeField.secondaryVirtualKeyboard||[]"
+                    :fs="activeField"
+                    :update="onUpdate"
+                    slot="end"
+                    keySize="variable"
+                />
+            </ion-toolbar>
+            <ion-toolbar v-if="activeField?.primaryVirtualKeyboard?.length && activeField?.virtualKeyboardEnabled">
+                <ion-button
+                    mode="ios"
+                    v-if="!activeField.showVirtualKeyboard" 
+                    @click="activeField.showVirtualKeyboard = true"
+                    slot="end">
+                    Show Keyboard
+                </ion-button>
+                <ion-button 
+                    mode="ios"
+                    v-if="activeField.showVirtualKeyboard" 
+                    @click="activeField.showVirtualKeyboard = false"
+                    slot="end">
+                    Hide Keyboard
+                </ion-button>
             </ion-toolbar>
             <ion-toolbar color="dark" data-test="footer">
                 <ion-button
+                    mode="ios"
                     data-test="button"
                     :data-test-id="`${btn.id}-button`"
                     v-for="(btn, index) in activeFieldButtons"
@@ -54,6 +115,12 @@
 
 <script lang="ts" setup>
 import {
+    IonLabel,
+    IonButtons,
+    IonMenuButton,
+    IonMenu,
+    IonList,
+    IonItem,
     IonText,
     IonPage,
     IonToolbar,
@@ -62,14 +129,17 @@ import {
     IonContent,
     IonFooter,
     IonButton,
-    IonChip
+    IonChip,
+    menuController
 } from "@ionic/vue"
 import fieldsComponents from "./fields/FieldIndex"
 import { PropType, computed, defineAsyncComponent, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
-import KeyboardComponent from "./KeyboardComponent.vue";
+import KeyboardComponent from "@/VirtualKeyboard/KeyboardComponent.vue";
+import { toast } from "@/utils"
 
 const props = defineProps({
+    formLabel: String,
     fields: {
         type: Object as PropType<TouchFieldV2[]>,
         required: true
@@ -83,11 +153,24 @@ const props = defineProps({
     }
 })
 
+const transitionAnimationName = ref<'slide'|'slide-right'>('slide')
+
+/**
+ * Defines async components
+ */
 const formComponentDefinitions: Record<string, any> = Object.keys(fieldsComponents)
     .reduce((comp: any, key: string) => {
         comp[key] = defineAsyncComponent(() => import(`@/fields/${fieldsComponents[key]}`))
         return comp
     }, {})
+
+/**
+ * Returns an array of fields that are available
+ */
+const navigationFields = computed(() => {
+    return Object.keys(allFields.value||{}).map((k) => allFields.value[k])
+        .filter((f: FieldState) => f.available)
+})
 
 const componentField = computed(() => formComponentDefinitions[activeField.value?.type||''])
 
@@ -123,13 +206,15 @@ function defaults(index: number, field: TouchFieldV2) : FieldState {
         helpText: field.helpText,
         initiated: false,
         isRequired: true,
-        available: true,
         hasErrors: false,
         hasValue: false,
         meta: field.meta,
-        virtualKeyboardBuffer: [],
-        virtualKeyboard: field.virtualKeyboard||[],
-        showVirtualKeyboard: false,
+        capsLockActivatedVirtualKeyboard: false,
+        available: field.condition ? false : true,
+        primaryVirtualKeyboard: field.primaryVirtualKeyboard||[],
+        secondaryVirtualKeyboard: field.secondaryVirtualKeyboard||[],
+        virtualKeyboardEnabled: true,
+        showVirtualKeyboard: true,
         type: typeof field.type === 'function' ? field.id as any : field.type,
         buttons: {
             'mount': {
@@ -222,7 +307,7 @@ async function initForm(fields: TouchFieldV2[]) {
 async function clear() {
     if (activeField.value) {
         await onEvent('onClear', activeField.value)
-        activeField.value = defaults(activeField.value?.index||-1, activeField.value._field)
+        activeField.value = {...defaults(activeField.value?.index||-1, activeField.value._field), available: true}
         mountField(activeField.value)
     }
 }
@@ -271,11 +356,12 @@ async function mountField(newField: FieldState) {
     if (!fs.options?.length && fs._field.options) {
         fs.options = await fs._field.options(fs, allFields.value)
     }
-    activeField.value = await onEvent('onload', fs)
+    activeField.value = {...(await onEvent('onload', fs)), available: true}
+    if (fs.hasErrors) toast('This field has an error, please check the form', 'warning')
 }
 
 /**
- * Runs
+ * Runs field validations and returns a status object
  */
 async function validateField(field: FieldState) {
     let fs = { ...field }
@@ -291,6 +377,16 @@ async function validateField(field: FieldState) {
         if (status) return { ok: false, fs: {...fs, hasErrors: true, error: status} }
     }
 
+    return { ok: true, fs }
+}
+
+/**
+ * Hook that executes before the next field is loaded
+ * @param field 
+ */
+async function beforeNext(field: FieldState) {
+    let fs = {...field}
+
     fs = await onEvent('beforeNext', fs)
 
     if (fs._field.beforeNext) {
@@ -299,29 +395,75 @@ async function validateField(field: FieldState) {
             return { ok: false, fs }
         }
     }
-
-    return { ok: true, fs }
+    return {ok: true, fs}
 }
 
 /**
  * Hook that is triggered when form entry is complete
 */
-function finish() {
+async function finish() {
+    let invalidFieldToFixFirst: FieldState|null = null
+    // Run all validations at once just to be sure
+    for (const index in allFields.value) {
+        const field = allFields.value[index]
+        if (!field.available) return // Skip all fields which are not available
+        const status = await validateField(field)
+        allFields.value[index] = status.fs
+        if (!status.ok && !invalidFieldToFixFirst) {
+            invalidFieldToFixFirst = status.fs
+        } 
+    }
+    // Navigate to the first known field which has the error
+    if (invalidFieldToFixFirst) {
+        activeField.value = invalidFieldToFixFirst
+        menuController.open('app-menu')
+        return toast(`Field "${invalidFieldToFixFirst.helpText}" has an unresolved error! Please fix`, 'danger')
+    }
     if (typeof props.onFinish === 'function') {
-        props.onFinish(allFields.value)
+        try {
+            await props.onFinish(allFields.value)
+        } catch (e) {
+            toast('Failed to save form', 'danger')
+        }
     }
 }
+
+/**
+ * Runs validations before teleporting to another field 
+ */
+
+ async function onTeleport(field: FieldState) {
+    if ((await onValidateActiveField())) mountField(field)
+ }
+
+
+/**
+ * Runs validation code and before next actions
+ */
+async function onValidateActiveField() {
+    if (activeField.value) {
+        const validationStatus = await validateField(activeField.value)
+        activeField.value = validationStatus.fs
+        if (!validationStatus.ok) {
+            toast("An error has occured! Check form for additional information", 'danger')
+            return false
+        }
+        const beforeNextStatus = await beforeNext(activeField.value)
+        activeField.value = beforeNextStatus.fs
+        return beforeNextStatus.ok
+    }
+    return true
+} 
 
 /**
  * Goes to the next field otherwise it finishes when at the end of the chain
 */
 async function next() {
     let curIndex = 0
+    transitionAnimationName.value = 'slide-right'
     if (activeField.value) {
         curIndex = (activeField.value||{}).index||0
-        const status = await validateField(activeField.value)
-        activeField.value = status.fs
-        if (!status.ok) return
+        if (!(await onValidateActiveField())) return
     }
     for(const id in allFields.value) {
         const index = allFields.value[id].index||0
@@ -331,6 +473,8 @@ async function next() {
             allFields.value[id] = await onEvent('onCondition', allFields.value[id])
             const condition: any = allFields.value[id]._field.condition
             allFields.value[id].available = (await condition(allFields.value))||false
+        } else {
+            allFields.value[id].available = true
         }
         if (allFields.value[id].available) {
             return mountField(allFields.value[id])
@@ -364,6 +508,7 @@ function cancel() {
  * Goes to the previous field in the chain
 */
 function back() {
+    transitionAnimationName.value = 'slide'
     const startingIndex = activeField.value?.index||0
     const fields = Object.keys(allFields.value)
     for (let i=startingIndex; i >= 0; --i) {
@@ -403,3 +548,33 @@ watch(activeField, (field) => {
     }
 }, { deep: true })
 </script>
+<style scoped>
+/* Define the CSS classes for the transition animation */
+.slide-enter-active, .slide-leave-active {
+  transition: transform 0.4s cubic-bezier(0.5, 0, 0, 1);
+}
+
+.slide-enter {
+  transform: translateX(-100%);
+}
+
+.slide-leave-to {
+  transform: translateX(100%);
+}
+
+.slide-right-enter-active, .slide-right-leave-active {
+  transition: transform 0.4s cubic-bezier(0.5, 0, 0, 1);
+}
+
+.slide-right-enter {
+  transform: translateX(100%);
+}
+
+.slide-right-leave-to {
+  transform: translateX(-100%);
+}
+
+.slide-element {
+  position: relative;
+}
+</style>

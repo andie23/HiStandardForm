@@ -244,6 +244,55 @@ describe('Form events tests', () => {
   
     expect((await header(form)).text()).toMatch('First page')
   })
+
+  it('Runs all validations when finish action is triggered by the last field', async () => {
+    const form = mount(FormComponent, {
+      props: {
+        onFinish: () => undefined,
+        fields: [
+          {
+            id: "first_page",
+            helpText: "First page",
+            type: "Text",
+            isRequired: () => false,
+            onEvent: (state: string, f: any, a: any) => {
+              if (state === 'onload') {
+                f.buttons.mount.action(f, a, 'fourth_page')
+              }
+            }
+          },
+          {
+            id: "second_page",
+            helpText: "Second page",
+            type: "Text",
+          },
+          {
+            id: "third_page",
+            helpText: "Third page",
+            type: "Text",
+          },
+          {
+            id: "fourth_page",
+            helpText: "Fourth page",
+            type: "Text",
+            isRequired: () => false
+          }
+        ]
+      }
+    })
+    
+    await waiting(form);
+
+    expect((await header(form)).text()).toMatch('Fourth page');
+
+    (await nextBtn(form)).trigger('click');
+
+    await waiting(form)
+
+    expect((await errorSection(form).text())).toMatch('Required data is missing')
+
+    expect((await header(form)).text()).toMatch('Second page');
+  })
 })
 
 describe('Form navigation test', () => {

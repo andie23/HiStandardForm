@@ -1,0 +1,75 @@
+<template>
+    <ion-grid class="his-card"> 
+        <ion-row v-if="label">
+            <ion-col style="font-weight:bold" class="ion-text-center">
+                {{ label || '' }}
+            </ion-col>
+        </ion-row>
+        <ion-row> 
+            <ion-col size="12">
+                <ion-button
+                    mode="ios"
+                    @click="onIncrement"
+                    color="light" 
+                    class='w-button'
+                    > 
+                    +
+                </ion-button>
+            </ion-col>
+        </ion-row>
+        <ion-row>
+            <ion-col class="ion-text-center ion-margin-vertical large-text"> 
+                {{ value }}
+            </ion-col>
+        </ion-row>
+        <ion-row> 
+            <ion-col size="12">
+                <ion-button 
+                    mode="ios"
+                    @click="onDecrement"
+                    color="light" 
+                    class='w-button'
+                    > 
+                    -
+                </ion-button>
+            </ion-col>
+        </ion-row>
+    </ion-grid>
+</template>
+<script lang="ts" setup>
+import {
+    IonGrid,
+    IonRow,
+    IonCol,
+    IonButton
+} from "@ionic/vue"
+
+defineProps({
+    label: {
+        type: String
+    },
+    value: {
+        type: String,
+        required: true
+    }
+})
+
+const emit = defineEmits([
+    'onIncrement',
+    'onDecrement'
+])
+
+const onIncrement = () => emit('onIncrement')
+const onDecrement = () => emit('onDecrement')
+</script>
+<style scoped>
+    .w-button {
+        width: 100%;
+        height: 6vh;
+        font-size: 3em;
+        font-weight: bold;
+    }
+    .large-text {
+        font-size: 2em;
+    }
+</style>

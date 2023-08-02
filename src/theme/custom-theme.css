@@ -1,0 +1,44 @@
+.view-port-card {
+    min-height: 50vh!important;
+    margin: auto;
+  -webkit-box-shadow: -1px 4px 30px -16px rgba(0,0,0,0.28);
+  -moz-box-shadow: -1px 4px 30px -16px rgba(0,0,0,0.28);
+  box-shadow: -1px 4px 30px -16px rgba(0,0,0,0.28);
+}
+
+.error-border {
+    color: #c12323;
+    border: 2px solid #ff1d1d!important;
+}
+.error-text {
+    color:#c12323!important;
+}
+
+.text-input-box {
+    border-top: none!important;
+    border-left: none!important;
+    border-right: none!important;
+    border-bottom: 1px solid silver;
+    width: 99.5%!important;
+    font-family: "Nimbus Sans L","Arial Narrow",sans-serif!important;
+    font-size: 2.2em!important;
+    background: none!important;
+    padding-left: 5px!important;
+}
+
+.his-floating-keyboard {
+    left: 0;
+    bottom: 8px;
+    right: 0;
+    margin: auto;
+    position: absolute;
+    width: 97.8%;
+    background-color: white;
+    border-radius: 16px;
+    border-color: #ccc;
+    border-style: solid;
+    border-width: 1px;
+    z-index: 10;
+    padding: 1%;
+    overflow: hidden;
+}

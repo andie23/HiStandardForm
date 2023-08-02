@@ -1,13 +1,13 @@
 <template>
-    <div field-test-id="text-field">
+    <div class="view-port-card" field-test-id="text-field">
         <ion-item lines="none" class="ion-padding">
             <ion-input
                 type="number"
-                class="input-with-border"
+                class="text-input-box"
                 :value="fs?.rawValue"
                 @ion-input="(e) => onUpdate(e.target.value)"
                 :class="{ 'error-border': fs?.hasErrors }"
-                :placeholder="fs?.meta?.placeholder||'Write something...'"
+                :placeholder="fs?.meta?.placeholder||'Enter numeric value'"
                 :min="fs?.meta?.min"
                 :max="fs?.meta?.max"
                 :minlength="fs?.meta?.minlength"
@@ -23,6 +23,7 @@ import {
 } from "@ionic/vue"
 import { FieldState } from '@/interfaces';
 import { PropType, watch } from 'vue';
+import { NUMBER_PAD_LO } from "@/VirtualKeyboard/KeyboardLayouts"
 
 const props = defineProps({
     fs: {
@@ -53,15 +54,12 @@ function onUpdate(value: any) {
 
 watch(() => props.fs, (fs) => {
     if (fs) {
-        if (!fs?.virtualKeyboard?.length && props.update) {
+        if (!fs?.primaryVirtualKeyboard?.length && props.update) {
             props.update({
-                virtualKeyboard: [
-                    ['1', '2', '3'],
-                    ['4', '5', '6'],
-                    ['7', '8', '9'],
-                    ['.', '0', '-']
-                ],
-                showVirtualKeyboard: true
+                primaryVirtualKeyboard: NUMBER_PAD_LO,
+                secondaryVirtualKeyboard: [
+                    ['Delete']
+                ]
             })
         }
         if (fs.rawValue != fs.valueOption?.label) {
@@ -70,14 +68,3 @@ watch(() => props.fs, (fs) => {
     }
 }, { immediate: true, deep: true })
 </script>
-
-<style scoped>
-.input-with-border {
-  border: 2px solid #ccc;
-  border-radius: 10px;
-  padding-left: 10px!important;
-}
-.error-border {
-    border: 2px solid #ff1d1d;
-}
-</style>

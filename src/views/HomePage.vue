@@ -1,6 +1,7 @@
 <template>
   <ion-page>
     <TouchForm
+      formLabel="Test Form"
       :onFinish="() => {
         console.log('ariba')
       }"
@@ -13,118 +14,133 @@
 import { IonPage } from '@ionic/vue';
 import TouchForm from "../FormComponent.vue"
 import { TouchFieldV2 } from '@/interfaces';
-import { defineAsyncComponent } from 'vue';
 
 const fields: TouchFieldV2[] = [
   {
-    id: 'calendar_selection',
-    helpText: "Select date",
-    type: 'Calendar'
+    id: 'time',
+    helpText: "Time",
+    type: "Time"
   },
   {
-    id: 'multiple_select',
+    id: 'date',
+    helpText: "Date",
+    type: "Date"
+  },
+  {
+    id: "multi_yes_no",
+    helpText: "Random question",
+    type: "MultiYesNo",
+    options: () => {
+      return [
+        { label: "Peripheral neuropathy", value: '' },
+        { label: "Lipodystrophy", value: '' },
+        { label: "Psychosis", value: '' },
+        { label: "Anemia", value: '' },
+        { label: "Insomnia", value: '' }
+    ]
+    }
+  },
+  {
+    id: "yes_no",
+    helpText: "Random question",
+    type: "YesNo",
+    meta: {
+      label: "Is this really a random question?"
+    }
+  },
+  {
+    id: "multiple_things",
     helpText: "Select multiple things",
-    type: 'MultipleSelect',
+    type: "MultipleSelect",
+    onEvent: (state, f, a) => {
+      if (state === 'onUpdate') {
+        const helpText = `${f.helpText}`.split(" ")
+        const totalSelected = (f.valueOptions||[])?.filter((o: any) => o.isChecked).length
+        helpText[helpText.length-1] = `(${totalSelected})`
+        if (totalSelected === 3) {
+          return {
+            allFields: {
+              first_name: {
+                ...a.first_name,
+                helpText: "Daniel justin"
+              }
+            }
+          }
+        }
+      }
+    },
     options: () => {
       return [
-        { label: "First thing", value: 1 },
-        { label: "Second thing", value: 2 },
-        { label: "Third thing", value: 3 },
-        { label: "Fourth thing", value: 4 }
+        { label: "First thing", value: 1},
+        { label: "Second thing", value: 2},
+        { label: "Third thing", value: 3},
+        { label: "Fourth thing", value: 4},
+        { label: "Fith thing", value: 5},
+        { label: "Sixieth thing", value: 6},
+        { label: "Seventh thing", value: 7},
+        { label: "Eighth thing", value: 8},
+        { label: "Nineth thing", value: 9},
+        { label: "Tenth thing", value: 10},
+        { label: "Eleventh thing", value: 11},
+        { label: "Twelveth thing", value: 12},
+        { label: "Thirteenth thing", value: 13},
+        { label: "Sixteenth thing", value: 14}
       ]
     }
   },
   {
-    id: 'numbers_only',
-    helpText: "Numbers only",
-    type: 'Number'
+    id: "first_name",
+    helpText: "First name",
+    type: 'Text',
+    preset: () => ({ showVirtualKeyboard: false }) as any
   },
   {
-    id: 'custom_component',
-    helpText: "CUstom component",
-    isRequired: () => false,
-    type: () => defineAsyncComponent(() => import('@/fields/TT_Barcode.vue'))
+    id: "last_name",
+    helpText: "Last name",
+    type: 'Text'
   },
   {
-    id: 'second_page',
-    helpText: 'Second page',
-    type: 'Select',
-    isRequired: () => true,
+    id: "gender",
+    helpText: "Gender",
+    type: "Select",
     options: () => {
       return [
-        { label: 'Raisin', value: 'raisin' },
-        { label: 'Zimbabwe', value: 'Zimbabwe'},
-        { label: 'Android', value: "Android" }
+        { label: "Female", value: "F" },
+        { label: "Male", value: "M" }
       ]
     }
   },
   {
-    id: 'hello_world',
-    helpText: 'Hello World 1',
-    type: 'Text',
-    isRequired: () => true,
-    buttons: {
-      custom: {
-        index: 1,
-        visible: true,
-        slot: 'end',
-        name: 'Custom button',
-        action: (fs, allfields) => {
-          fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
-        }
-      }
+    id: "birth_year",
+    helpText: "Birth year",
+    type: "Number"
+  },
+  { 
+    id: "birth_month",
+    helpText: "Birth month",
+    type: "Select",
+    options: () => {
+      const months = [
+        { label: "JAN", value: 1 },
+        { label: "FEB", value: 2 },
+        { label: "MAR", value: 3 },
+        { label: "APR", value: 4 },
+        { label: "MAY", value: 5 },
+        { label: "JUN", value: 6 },
+        { label: "JUL", value: 7 },
+        { label: "AUG", value: 8 },
+        { label: "SEP", value: 9 },
+        { label: "OCT", value: 10 },
+        { label: "NOV", value: 11 },
+        { label: "DEC", value: 12 },
+      ];
+      return months
     }
   },
   {
-    id: 'hello_world2',
-    helpText: 'Hello World 2',
-    type: 'Text',
-    isRequired: () => true,
-    buttons: {
-      custom: {
-        index: 1,
-        visible: true,
-        slot: 'end',
-        name: 'Custom button',
-        action: (fs, allfields) => {
-          fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
-        }
-      }
-    }
-  },
-  {
-    id: 'hello_world3',
-    helpText: 'Hello World 3',
-    type: 'Text',
-    isRequired: () => true,
-    buttons: {
-      custom: {
-        index: 1,
-        visible: true,
-        slot: 'end',
-        name: 'Custom button',
-        action: (fs, allfields) => {
-          fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
-        }
-      }
-    }
-  },
-  {
-    id: 'last_one',
-    helpText: 'Hello World 4',
-    type: 'Text',
-    isRequired: () => true,
-    buttons: {
-      custom: {
-        index: 1,
-        visible: true,
-        slot: 'end',
-        name: 'Custom button',
-        action: (fs, allfields) => {
-          fs?.buttons?.mount.action(fs, allfields, { fs: allfields?.second_page })
-        }
-      }
-    }
+    id: "birth_day",
+    helpText: "Birth day",
+    type: "Number"
   }
 ]
 </script>

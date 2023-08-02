@@ -1,3 +1,4 @@
+import { toastController } from "@ionic/vue";
 import Fuse from "fuse.js";
 
 /**
@@ -15,4 +16,13 @@ export function search(term: string, data: any[], keys: string[]=[]) {
         useExtendedSearch: true
     })
     return fuse.search(term, { limit: 20 }).map((i: any) => i.item)
+}
+
+export async function toast(message: string, color:'warning'|'danger'|'success', duration=3000) {
+    (await toastController.create({
+       message,
+       duration,
+       color,
+       position: 'top'
+    })).present()
 }

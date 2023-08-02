@@ -1,12 +1,12 @@
 <template>
-    <div field-test-id="multiple-select-field">
+    <div class="view-port-card" field-test-id="multiple-select-field">
         <ion-item lines="none">
             <ion-input
                 :debounce="250"
                 data-test="select-filter"
-                class="input-with-border"
+                class="text-input-box"
                 :value="fs?.rawValue"
-                :placeholder="fs?.meta?.placeholder||'Search list'"
+                :placeholder="fs?.meta?.placeholder||'Search'"
                 :type="fs?.meta?.type||'text'"
                 :min="fs?.meta?.min"
                 :max="fs?.meta?.max"
@@ -20,11 +20,11 @@
                     }
                 }"/>
         </ion-item>
-        <div v-if="checkedOptions.length">
-            <ion-chip 
-                :key="index" 
-                @click="onUpdate(option)" 
-                v-for="(option, index) in checkedOptions" 
+        <div v-if="(fs?.valueOptions||[]).length">
+            <ion-chip
+                :key="index"
+                @click="onUpdate(option)"
+                v-for="(option, index) in fs?.valueOptions"
                 color="primary">
                 {{ option.label }}
                 <ion-icon :icon="close"></ion-icon>
@@ -32,7 +32,7 @@
         </div>
         <ion-card data-test="empty-result" v-if="!displayOptions.length" class="ion-text-center">
             <ion-card-header>
-                <ion-card-title>List is empty!</ion-card-title>
+                <ion-card-title>No search results for "{{ fs?.rawValue || 'N/A' }}"</ion-card-title>
             </ion-card-header>
             <ion-card-content>
                 <ion-icon color="warning" size="large" :icon="warning"></ion-icon>
@@ -71,6 +71,7 @@ import { close, warning } from "ionicons/icons"
 import { FieldState } from '@/interfaces';
 import { PropType, computed, watch } from 'vue';
 import { search } from '@/utils'
+import { QWERTY_LO, FUNCTION_BUTTONS } from "@/VirtualKeyboard/KeyboardLayouts"
 
 const props = defineProps({
     fs: {
@@ -83,10 +84,6 @@ const props = defineProps({
     }
 })
 
-const checkedOptions = computed(() => {
-    return (props.fs?.options||[]).filter((option) => option.isChecked)
-})
-
 const displayOptions = computed(()=> {
     if (props.fs?.rawValue) {
         return search(props.fs?.rawValue , props.fs?.options||[], ['label'])
@@ -94,54 +91,55 @@ const displayOptions = computed(()=> {
     return props.fs?.options||[]
 })
 
-function onUpdate(valueOption: any) {
+function onUpdate(valueOption: any, force: boolean|null=null) {
     if (props.update) {
         const val = (props.fs?.options||[]).map((option) => {
             if (option.label === valueOption.label) {
-                return {
-                    ...valueOption, 
-                    isChecked: valueOption.isChecked ? false: true 
+                if (typeof force === 'boolean') {
+                    valueOption.isChecked = force
+                } else {
+                    valueOption.isChecked = valueOption.isChecked ? false: true
                 }
+                return valueOption
             }
             return option
         })
         props.update({
             rawValue: '',
+            options: val,
             error: undefined,
             hasErrors: false,
-            hasValue: val.some((v) => v.isChecked),
-            formattedValue: val.join(', '),
-            options: val,
-            valueOption: val
+            valueOptions: val.filter(o => o.isChecked),
+            formattedValue: val.map((option) => option.label).join(', '),
+            hasValue: val.some((v) => v.isChecked)
         })
     }
 }
 
 watch(() => props.fs, (fs) => {
-    if (fs) {
-        if (!fs?.virtualKeyboard?.length && props.update) {
-            props.update({
-                virtualKeyboard: [
-                    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'Delete','?123'],
-                    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', "'", 'Unknown'],
-                    ['z', 'x', 'c', 'v', 'b', 'n', 'm',',', '.', 'A-Z', 'Space']
-                ],
-                showVirtualKeyboard: true
-            })
-        }
+    if (!fs?.primaryVirtualKeyboard?.length && props.update) {
+        props.update({
+            buttons: {
+                ...fs?.buttons,
+                selectAll: {
+                    index: 2,
+                    visible: true,
+                    slot: "start",
+                    name: "Select all",
+                    action: () => {
+                        if (props.update) displayOptions.value.forEach((o) => onUpdate(o, true))
+                    }
+                }
+            },
+            virtualKeyboardLayoutSymbol: 'Qwerty',
+            primaryVirtualKeyboard: QWERTY_LO,
+            secondaryVirtualKeyboard: FUNCTION_BUTTONS
+        })
     }
 }, { immediate: true, deep: true })
 </script>
 
 <style scoped>
-.input-with-border {
-  border: 2px solid #ccc;
-  border-radius: 10px;
-  padding-left: 10px!important;
-}
-.error-border {
-    color:#c12323;
-}
 ion-checkbox {
     --size: 28px!important;
 }

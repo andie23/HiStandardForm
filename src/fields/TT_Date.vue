@@ -1,0 +1,123 @@
+<template>
+    <div>
+        <h1 
+            class="ion-text-center" 
+            :class="{ 'error-text' : fs?.hasErrors }"
+            style="font-size:3.0rem;">
+            {{ fs?.formattedValue || 'DD/MM/YYYY' }}
+        </h1>
+        <ion-grid :class="{ 'error-border' : fs?.hasErrors }" class="his-floating-keyboard">
+            <ion-row>
+                <ion-col sm-size="12">
+                    <picker-selector
+                        :value="year"
+                        @onIncrement="add('year')"
+                        @onDecrement="subtract('year')"
+                    />
+                </ion-col>
+                <ion-col sm-size="12"> 
+                    <picker-selector
+                        :value="month"
+                        @onIncrement="add('month')"
+                        @onDecrement="subtract('month')"
+                    />
+                </ion-col>
+                <ion-col sm-size="12"> 
+                    <picker-selector
+                        :value="day"
+                        @onIncrement="add('day')"
+                        @onDecrement="subtract('day')"
+                    />
+                </ion-col>
+            </ion-row>
+        </ion-grid>
+    </div>
+</template>
+<script setup lang="ts">
+import dayjs from "dayjs"
+import PickerSelector from "@/components/PickerSelector.vue"
+import { FieldState } from "@/interfaces";
+import { IonGrid, IonCol, IonRow } from '@ionic/vue'
+import { PropType, computed, watch } from "vue";
+
+const props = defineProps({
+    fs: {
+        type: Object as PropType<FieldState>,
+        require: true
+    },
+    update: {
+        type: Function,
+        require: true
+    }
+})
+
+const year = computed(() => `${dayjs(props.fs?.meta?.date).get('year')}`)
+const month = computed(() => dayjs(props.fs?.meta?.date).format('MMMM'))
+const day = computed(() => `${dayjs(props.fs?.meta?.date).format('DD')}`)
+
+function updateState(state: Record<string, any>) {
+    const date = state.meta?.date
+    let val = ''
+    if (date) val = dayjs(date).format('YYYY-MM-DD')
+    if (props.update) {
+        props.update({
+            ...state,
+            hasErrors: false,
+            error: undefined,
+            hasValue: val ? true : false,
+            rawValue: val,
+            valueOption: {
+                label: val,
+                value: val
+            },
+            formattedValue: date ? dayjs(date).format('DD/MMM/YYYY') : ''
+        })
+    }
+}
+
+function add(unit: 'month'|'year'|'day') {
+    updateState({
+        meta: {
+            ...(props.fs?.meta||{}),
+            date: dayjs(props.fs?.meta?.date).add(1, unit)
+        }
+    })
+}
+
+function subtract(unit: 'month'|'year'|'day') {
+    updateState({
+        meta: {
+            ...(props.fs?.meta||{}),
+            date: dayjs(props.fs?.meta?.date).subtract(1, unit)
+        }
+    })
+}
+
+watch(() => props.fs, (fs) => {
+    if (fs && !fs.meta?.dateInitialised) {
+        updateState({
+            meta: {
+                dateInitialised: true,
+                date: fs.rawValue
+            },
+            buttons: {
+                ...fs.buttons,
+                now: {
+                    index: 1,
+                    slot: "start",
+                    name: "Current date",
+                    visible: true,
+                    action: () => {
+                        updateState({
+                            meta: {
+                                ...props.fs?.meta,
+                                date: dayjs().format('YYYY-MM-DD')
+                            }
+                        })
+                    }
+                }
+            }
+        })
+    }
+}, { immediate: true, deep: true })
+</script>

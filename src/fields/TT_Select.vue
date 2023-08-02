@@ -1,10 +1,10 @@
 <template>
-    <div field-test-id="select-field">
-        <ion-item lines="none">
+    <div class="view-port-card" field-test-id="select-field">
+        <ion-item lines="none" class="ion-padding">
             <ion-input
                 :debounce="250"
                 data-test="select-filter"
-                class="input-with-border"
+                class="text-input-box"
                 :value="fs?.rawValue"
                 :placeholder="fs?.meta?.placeholder||'Search list'"
                 :type="fs?.meta?.type||'text'"
@@ -33,8 +33,8 @@
             </ion-card-content>
         </ion-card>
         <ion-radio-group :value="fs?.valueOption" @ion-change="(e) => onUpdate(e.detail.value)">
-            <ion-item data-test="list-items"  v-for="(option, index) in computedOptions" :key="index">
-                <ion-radio :class="{ 'error-border' : fs?.hasErrors }" :value="option">
+            <ion-item style="padding:12px;" data-test="list-items"  v-for="(option, index) in computedOptions" :key="index">
+                <ion-radio :class="{ 'error-text' : fs?.hasErrors }" :value="option">
                     {{ option.label }}
                 </ion-radio>
             </ion-item>
@@ -58,6 +58,7 @@ import { close, warning } from "ionicons/icons"
 import { FieldState } from '@/interfaces';
 import { PropType, computed, watch } from 'vue';
 import { search } from '@/utils'
+import { QWERTY_LO, FUNCTION_BUTTONS } from "@/VirtualKeyboard/KeyboardLayouts"
 
 const props = defineProps({
     fs: {
@@ -91,26 +92,12 @@ function onUpdate(valueOption: any) {
 }
 
 watch(() => props.fs, (fs) => {
-    if (fs && !fs?.virtualKeyboard?.length && props.update) {
+    if (fs && !fs?.primaryVirtualKeyboard?.length && props.update) {
         props.update({
-            virtualKeyboard: [
-                ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'Delete','?123'],
-                ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', "'", 'Unknown'],
-                ['z', 'x', 'c', 'v', 'b', 'n', 'm',',', '.', 'A-Z', 'Space']
-            ],
-            showVirtualKeyboard: true
+            virtualKeyboardLayoutSymbol: 'Qwerty',
+            primaryVirtualKeyboard: QWERTY_LO,
+            secondaryVirtualKeyboard: FUNCTION_BUTTONS
         })
     }
 }, { immediate: true, deep: true })
 </script>
-
-<style scoped>
-.input-with-border {
-  border: 2px solid #ccc;
-  border-radius: 10px;
-  padding-left: 10px!important;
-}
-.error-border {
-    color:#c12323;
-}
-</style>
