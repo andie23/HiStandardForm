@@ -15,7 +15,8 @@ export type TouchV2Fields =
     'MultiYesNo' |
     'YesNo' | 
     'Date' |
-    'Time'
+    'Time' |
+    'Barcode'
 
 /**
  * Event triggered by the field

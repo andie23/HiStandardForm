@@ -17,6 +17,11 @@ import { TouchFieldV2 } from '@/interfaces';
 
 const fields: TouchFieldV2[] = [
   {
+    id: 'barcode',
+    helpText: "Barcode",
+    type: "Barcode"
+  },
+  {
     id: 'time',
     helpText: "Time",
     type: "Time"

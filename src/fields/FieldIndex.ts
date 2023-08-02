@@ -9,6 +9,6 @@ export default {
     'YesNo': 'TT_Yes_No.vue',
     'MultiYesNo': 'TT_Multi_Yes_No.vue',
     'Date': 'TT_Date.vue',
-    'Time': 'TT_Time.vue'
+    'Time': 'TT_Time.vue',
   } as Record<string, string>
   
