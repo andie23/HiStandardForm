@@ -137,6 +137,7 @@ import { PropType, computed, defineAsyncComponent, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
 import KeyboardComponent from "@/VirtualKeyboard/KeyboardComponent.vue";
 import { toast } from "@/utils"
+import './theme/custom-theme.css'
 
 const props = defineProps({
     formLabel: String,
