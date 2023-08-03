@@ -137,6 +137,7 @@ import { PropType, computed, defineAsyncComponent, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
 import KeyboardComponent from "@/VirtualKeyboard/KeyboardComponent.vue";
 import { toast } from "@/utils"
+import FormPreloader from "./components/FormPreloader.vue";
 import './theme/custom-theme.css'
 
 const props = defineProps({
@@ -161,7 +162,12 @@ const transitionAnimationName = ref<'slide'|'slide-right'>('slide')
  */
 const formComponentDefinitions: Record<string, any> = Object.keys(fieldsComponents)
     .reduce((comp: any, key: string) => {
-        comp[key] = defineAsyncComponent(() => import(`@/fields/${fieldsComponents[key]}`))
+        comp[key] = defineAsyncComponent({
+            loader: () => import( /* webpackChunkName: "TouchFormElement"*/`@/fields/${fieldsComponents[key]}`),
+            loadingComponent: FormPreloader,
+            delay: 150,
+            timeout: 50000,
+        })
         return comp
     }, {})
 
