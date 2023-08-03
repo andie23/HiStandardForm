@@ -14,6 +14,7 @@
                             @click="() => onUpdate(option, 'Yes')"
                             :color="option.value === 'Yes' ? 'success' : 'light'" 
                             :class="{ 'error-border': fs?.hasErrors && !option.value }"
+                            :disabled="option.disabled"
                             size="large"
                             shape="round"
                             slot="end">
@@ -23,6 +24,7 @@
                             @click="() => onUpdate(option, 'No')"
                             :color="option.value === 'No' ? 'success' : 'light'" 
                             :class="{ 'error-border': fs?.hasErrors && !option.value }"
+                            :disabled="option.disabled"
                             size="large"
                             shape="round"
                             slot="end">

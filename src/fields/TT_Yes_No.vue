@@ -5,11 +5,12 @@
                 class="ion-text-wrap"
                 :class="{ 'error-text': fs?.hasErrors }"
                 style="font-size: 1.8rem;" slot="start">
-                {{ props.fs?.meta?.label || props.fs?.helpText || '-' }}
+                {{ fs?.meta?.label || fs?.helpText || '-' }}
             </ion-label>
             <ion-button
                 @click="() => onUpdate('Yes')"
-                :color="props.fs?.valueOption?.label === 'Yes' ? 'success' : 'light'" 
+                :disabled="fs?.valueOption?.disabled"
+                :color="fs?.valueOption?.label === 'Yes' ? 'success' : 'light'" 
                 :class="{ 'error-border': fs?.hasErrors }"
                 size="large"
                 shape="round"
@@ -18,6 +19,7 @@
             </ion-button>
             <ion-button
                 @click="() => onUpdate('No')"
+                :disabled="fs?.valueOption?.disabled"
                 :color="props.fs?.valueOption?.label === 'No' ? 'success' : 'light'" 
                 :class="{ 'error-border': fs?.hasErrors }"
                 size="large"
