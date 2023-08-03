@@ -166,7 +166,7 @@ const formComponentDefinitions: Record<string, any> = Object.keys(fieldsComponen
             loader: () => import( /* webpackChunkName: "TouchFormElement"*/`@/fields/${fieldsComponents[key]}`),
             loadingComponent: FormPreloader,
             delay: 150,
-            timeout: 50000,
+            timeout: 50000
         })
         return comp
     }, {})
@@ -181,11 +181,14 @@ const navigationFields = computed(() => {
 
 const componentField = computed(() => formComponentDefinitions[activeField.value?.type||''])
 
+// Keep a reference of the active field
+const fieldID = ref('')
+
 // Keeps state for all fields
 const allFields = ref<Record<string, FieldState>>({})
 
 // Keeps a state of the active field on display
-const activeField = ref<FieldState>()
+const activeField = computed(() => allFields.value[fieldID.value])
 
 // Manages state of active buttons including sorting and showing them
 const activeFieldButtons = computed(() => {
@@ -314,7 +317,7 @@ async function initForm(fields: TouchFieldV2[]) {
 async function clear() {
     if (activeField.value) {
         await onEvent('onClear', activeField.value)
-        activeField.value = {...defaults(activeField.value?.index||-1, activeField.value._field), available: true}
+        writeToActiveField({...defaults(activeField.value?.index||-1, activeField.value._field), available: true})
         mountField(activeField.value)
     }
 }
@@ -356,14 +359,23 @@ async function onEvent(event: FieldEvent, fs: FieldState): Promise<FieldState> {
 */
 async function mountField(newField: FieldState) {
     let fs = { ...newField }
+    
     fs = await onInitField(fs)
+
     if (fs._field.isRequired) {
         fs.isRequired = await fs._field.isRequired(fs, allFields.value||{})
     }
+    
+    fs = {...(await onEvent('onload', fs)), available: true}
+
     if (!fs.options?.length && fs._field.options) {
         fs.options = await fs._field.options(fs, allFields.value)
     }
-    activeField.value = {...(await onEvent('onload', fs)), available: true}
+
+    fieldID.value = fs.id||''
+
+    writeToActiveField(fs)
+
     if (fs.hasErrors) toast('This field has an error, please check the form', 'warning')
 }
 
@@ -434,7 +446,7 @@ async function finish() {
     }
     // Navigate to the first known field which has the error
     if (invalidFieldToFixFirst) {
-        activeField.value = invalidFieldToFixFirst
+        await mountField(invalidFieldToFixFirst)
         menuController.open('app-menu')
         return toast(`Field "${invalidFieldToFixFirst.helpText}" has an unresolved error! Please fix`, 'danger')
     }
@@ -463,13 +475,13 @@ async function finish() {
 async function onValidateActiveField() {
     if (activeField.value) {
         const validationStatus = await validateField(activeField.value)
-        activeField.value = validationStatus.fs
+        writeToActiveField(validationStatus.fs)
         if (!validationStatus.ok) {
             toast("An error has occured! Check form for additional information", 'danger')
             return false
         }
         const beforeNextStatus = await beforeNext(activeField.value)
-        activeField.value = beforeNextStatus.fs
+        writeToActiveField(beforeNextStatus.fs)
         return beforeNextStatus.ok
     }
     return true
@@ -511,8 +523,8 @@ async function onBtnAction(btn: TouchButton) {
     if (activeField.value) {
         const updatedFields = await btn.action(activeField.value, allFields.value||{})
         if (updatedFields != undefined) {
-            activeField.value = { ...activeField.value, ...(updatedFields.fieldState||{})}
             allFields.value = {...allFields.value, ...(updatedFields.allFields||{})}
+            writeToActiveField({ ...activeField.value, ...(updatedFields.fieldState||{})})
         }
     }
 }
@@ -540,11 +552,15 @@ function back() {
     }
 }
 
+function writeToActiveField(fs: FieldState) {
+    if (fieldID.value === fs?.id) allFields.value[fieldID.value] = fs
+}
+
 /**
  * Updates an active field's state
 */
 async function onUpdate(fs: FieldState) {
-    activeField.value = await onEvent('onUpdate', {...activeField.value, ...fs})
+    writeToActiveField((await onEvent('onUpdate', {...activeField.value, ...fs})))
 }
 
 /**
@@ -552,21 +568,11 @@ async function onUpdate(fs: FieldState) {
  */
 watch(()=> props.fields, (fields) => {
     if (fields) {
-        activeField.value = undefined
+        fieldID.value = ''
         initForm(fields)
         next()
     }
 }, { deep: true, immediate: true })
-
-/**
- * Watcher synchronizes activeField data with allFieldData when value changes
- */
-watch(activeField, (field) => {
-    if (field && allFields.value) {
-        allFields.value[field.id||''] = field
-        if (field.proxyID) allFields.value[field.proxyID] = field
-    }
-}, { deep: true })
 </script>
 <style scoped>
 /* Define the CSS classes for the transition animation */
