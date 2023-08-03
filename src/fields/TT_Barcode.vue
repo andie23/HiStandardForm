@@ -18,7 +18,7 @@
             />
         </p>
         <center>
-            <ion-button @click="scanWithCamera" :color="fs?.hasErrors ? 'danger' : 'light'">
+            <ion-button mode="ios" @click="scanWithCamera" :color="fs?.hasErrors ? 'danger' : 'light'">
                 Scan with camera
             </ion-button>
         </center>
