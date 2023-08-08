@@ -1,47 +1,179 @@
 <template>
-    <div field-test-id="ip-field">
-        <ion-datetime
-            size="cover"
-            :value="fs?.rawValue"
-            :min="fs?.meta?.min"
-            :max="fs?.meta?.max"
-            :dayValues="fs?.meta?.dayValues"
-            :presentation="fs?.meta?.presentation||'date'"
-            :multiple="fs?.meta?.multipleDates"
-            :disabled="fs?.meta?.disabled||false"
-            @ion-change="(e) => onUpdate(e.detail.value)"
-        />
-    </div>
+  <div>
+    <ion-buttons>
+      <ion-button slot="start" size="large" @click="moveDownMonth">
+        <ion-icon size="large" :icon="arrowBack"></ion-icon>
+      </ion-button>
+      <ion-button style="font-size:1.3rem; font-weight: bold;">
+        {{displayDate}}
+      </ion-button>
+      <ion-button size="large" slot="end" @click="moveUpMonth">
+        <ion-icon size="large" :icon="arrowForward"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-grid>
+      <ion-row>
+        <ion-col class="calendar-day" v-for="day in days" :key="day">
+          {{ day }}
+        </ion-col>
+      </ion-row>
+      <ion-row class="calendar-row" v-for="week in weeks" :key="`${week}`">
+        <ion-col 
+          class="calendar-date" 
+          @click="updateDateValue(day)" 
+          :class="{
+            'selected-date': fs?.rawValue === `${freeDate.format('YYYY-MM')}-${day < 10 ? `0${day}` : day}`,
+            'error-text': fs?.hasErrors
+          }"
+          v-for="day in week" :key="day">
+          {{ day > 0 ? day : '' }}
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
 </template>
-<script setup lang="ts">
+  
+<script lang="ts" setup>
+import { FieldState } from "@/interfaces";
 import {
-    IonDatetime
+  IonButtons,
+  IonIcon,
+  IonButton,
+  IonGrid,
+  IonRow,
+  IonCol
 } from "@ionic/vue"
-import { FieldState } from '@/interfaces';
-import { PropType } from 'vue';
+import {
+  arrowBack,
+  arrowForward
+} from "ionicons/icons"
+import dayjs from "dayjs";
+import { PropType, computed, watch } from 'vue';
 
 const props = defineProps({
-    fs: {
-        type: Object as PropType<FieldState>
-    },
-    update: {
-        type: Function
-    }
+  fs: {
+    type: Object as PropType<FieldState>,
+    require: true
+  },
+  update: {
+    type: Function,
+    require: true
+  }
 })
 
-function onUpdate(value: any) {
-    if (props.update) {
-        props.update({
-            error: undefined,
-            hasErrors: false,
-            hasValue: value ? true : false,
-            rawValue: value,
-            formattedValue: value,
-            valueOption: {
-                label: value,
-                value: value
-            }
-        })
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+const freeDate = computed(() => dayjs(props.fs?.meta?.calendarDate))
+
+const displayDate = computed(() => freeDate.value.format('MMMM YYYY'))
+
+const weeks = computed(() => {
+  const currentDate = freeDate.value
+  const firstDayOfMonth = currentDate.startOf('month');
+  const lastDayOfMonth = currentDate.endOf('month');
+  const numDaysInMonth = lastDayOfMonth.date();
+  const startDayOfWeek = firstDayOfMonth.day();
+  const weeks = [];
+
+  let currentWeek = [];
+  let dayOfMonthCounter = 1;
+
+  for (let i = 0; i < 6; i++) { // Assuming a maximum of 6 weeks in a month.
+    for (let j = 0; j < 7; j++) { // Assuming 7 days in a week (Sunday to Saturday).
+
+      if (i === 0 && j < startDayOfWeek) {
+        currentWeek.push(0); // Pushing placeholder 0 for days before the start of the month.
+      } else {
+        if (dayOfMonthCounter <= numDaysInMonth) {
+          currentWeek.push(dayOfMonthCounter); // Pushing the actual day of the month.
+        } else {
+          currentWeek.push(0); // Pushing placeholder 0 for days after the end of the month.
+        }
+        dayOfMonthCounter++;
+      }
     }
+
+    weeks.push(currentWeek);
+    currentWeek = [];
+  }
+  return weeks;
+});
+
+function updateDateValue(selectedDay: number) {
+  if (!selectedDay) return
+  if (props.update) {
+    const day = selectedDay < 10 ? `0${selectedDay}` : selectedDay
+    const value = `${freeDate.value.format('YYYY-MM')}-${day}`
+    props.update({
+      error: undefined,
+      hasErrors: false,
+      hasValue: value ? true : false,
+      rawValue: value,
+      valueOption: {
+        label: value,
+        value: value
+      },
+      formattedValue: dayjs(value).format('DD/MMM/YYYY')
+    })
+  }
 }
+
+function moveUpMonth() {
+  if (props.update) {
+    props.update({
+      meta: {
+        ...(props.fs?.meta||{}),
+        calendarDate: freeDate.value.add(1, 'month')
+      }
+    })
+  }
+}
+
+function moveDownMonth() {
+  if (props.update) {
+    props.update({
+      meta: {
+        ...(props.fs?.meta||{}),
+        calendarDate: freeDate.value.subtract(1, 'month')
+      }
+    })
+  }
+}
+
+watch(() => props.fs, (fs) => {
+  if (fs && !fs.meta?.calendarInitialised) {
+    if (props.update) {
+      props.update({
+        formattedValue: fs.formattedValue || fs.rawValue ? dayjs(fs.rawValue).format('DD/MMM/YYYY') : '',
+        meta: {
+          ...fs.meta,
+          calendarInitialised: true,
+          calendarDate: dayjs(fs.rawValue).format('YYYY-MM-DD')
+        }
+      })
+    }
+  }
+}, { immediate: true, deep: true })
 </script>
+  
+<style scoped>
+ion-grid {
+  height: 100%;
+}
+
+.calendar-day {
+  font-weight: bold;
+}
+
+.calendar-date {
+  height: 11.7vh;
+  font-size: 1.4rem;
+  border: 1px solid #bdbdbd;
+}
+.selected-date {
+  font-size: 1.6rem;
+  border: solid 2px #6284f3!important;
+  color: #6284f3!important;
+  font-weight: bold!important;
+}
+</style>
