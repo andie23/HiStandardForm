@@ -47,7 +47,7 @@ const fields: TouchFieldV2[] = [
         { label: "Psychosis", value: '' },
         { label: "Anemia", value: '' },
         { label: "Insomnia", value: '' }
-    ]
+      ]
     }
   },
   {
@@ -154,4 +154,3 @@ const fields: TouchFieldV2[] = [
   }
 ]
 </script>
-

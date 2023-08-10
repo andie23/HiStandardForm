@@ -22,11 +22,21 @@
           class="calendar-date" 
           @click="updateDateValue(day)" 
           :class="{
-            'selected-date': fs?.rawValue === `${freeDate.format('YYYY-MM')}-${day < 10 ? `0${day}` : day}`,
+            'selected-date': isSelectedDate(day),
             'error-text': fs?.hasErrors
           }"
           v-for="day in week" :key="day">
-          {{ day > 0 ? day : '' }}
+          <ion-chip 
+            color="primary" 
+            style="font-weight: bold;
+            font-size:1.6rem;" 
+            v-if="isSelectedDate(day)">
+            {{ day }}
+          </ion-chip>
+          <span v-if="!isSelectedDate(day)">
+            {{ day > 0 ? day : '' }}
+          </span>
+          <br/>
         </ion-col>
       </ion-row>
     </ion-grid>
@@ -36,6 +46,7 @@
 <script lang="ts" setup>
 import { FieldState } from "@/interfaces";
 import {
+  IonChip,
   IonButtons,
   IonIcon,
   IonButton,
@@ -118,6 +129,10 @@ function updateDateValue(selectedDay: number) {
   }
 }
 
+function isSelectedDate(day: number) {
+  return props.fs?.rawValue === `${freeDate.value.format('YYYY-MM')}-${day < 10 ? `0${day}` : day}`
+}
+
 function moveUpMonth() {
   if (props.update) {
     props.update({
@@ -166,14 +181,11 @@ ion-grid {
 }
 
 .calendar-date {
-  height: 11.7vh;
-  font-size: 1.4rem;
-  border: 1px solid #bdbdbd;
+  height: 11.9vh;
+  font-size: 1.5rem;
+  border: 1px solid #d0d0d0;
 }
 .selected-date {
-  font-size: 1.6rem;
-  border: solid 2px #6284f3!important;
-  color: #6284f3!important;
-  font-weight: bold!important;
+  border: solid 1px #6284f3!important;
 }
 </style>
