@@ -45,7 +45,7 @@
             </ion-toolbar>
         </ion-header>
         <ion-content id="main-content">
-            <div class="ion-padding" v-if="activeField && activeField.type">
+            <div v-if="activeField && activeField.type">
                 <transition :name="transitionAnimationName">
                     <component
                         data-test="form-element"
