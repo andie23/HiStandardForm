@@ -39,7 +39,7 @@
                         {{ activeField.error }}
                     </ion-chip>
                 </ion-title>
-                <ion-chip v-if="formLabel" slot="end">
+                <ion-chip style="font-size:1.4rem;" color="success" v-if="formLabel" slot="end">
                     {{ formLabel }}
                 </ion-chip>
             </ion-toolbar>

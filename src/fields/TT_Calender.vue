@@ -2,46 +2,58 @@
   <div>
     <ion-grid>
       <ion-row>
-        <ion-col size="3">
-          <ion-button color="dark" class="ion-text-start" fill="clear" @click="moveDownMonth">
-            <ion-icon size="large" :icon="arrowBack"></ion-icon>
-          </ion-button>
+        <ion-col size-sm="12" size-md="9">
+          <ion-grid>
+            <ion-row>
+              <ion-col size="3">
+                <ion-button color="dark" class="ion-text-start" fill="clear" @click="moveDownMonth">
+                  <ion-icon size="large" :icon="arrowBack"></ion-icon>
+                </ion-button>
+              </ion-col>
+              <ion-col size="6" class="ion-text-center">
+                <ion-button color="dark" fill="clear" style="font-size:1.3rem; font-weight: bold;">
+                  {{displayDate}}
+                </ion-button>
+              </ion-col>
+              <ion-col size="3" class="ion-text-end">
+                <ion-button color="dark" fill="clear" @click="moveUpMonth">
+                  <ion-icon size="large" :icon="arrowForward"></ion-icon>
+                </ion-button>
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col class="calendar-day" v-for="day in days" :key="day">
+                {{ day }}
+              </ion-col>
+            </ion-row>
+            <ion-row class="calendar-row" v-for="week in weeks" :key="`${week}`">
+              <ion-col 
+                class="calendar-date" 
+                @click="updateDateValue(day)" 
+                :class="{
+                  'selected-date': isSelectedDate(day),
+                  'error-text': fs?.hasErrors
+                }"
+                v-for="day in week" :key="day">
+                <ion-chip 
+                  color="primary" 
+                  style="font-weight: bold;
+                  font-size:1.6rem;" 
+                  v-if="isSelectedDate(day)">
+                  {{ day }}
+                </ion-chip>
+                <span v-if="!isSelectedDate(day)">
+                  {{ day > 0 ? day : '' }}
+                </span>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
         </ion-col>
-        <ion-col size="6" class="ion-text-center">
-          <ion-button color="dark" fill="clear" style="font-size:1.3rem; font-weight: bold;">
-            {{displayDate}}
-          </ion-button>
-        </ion-col>
-        <ion-col size="3" class="ion-text-end">
-          <ion-button color="dark" fill="clear" @click="moveUpMonth">
-            <ion-icon size="large" :icon="arrowForward"></ion-icon>
-          </ion-button>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col class="calendar-day" v-for="day in days" :key="day">
-          {{ day }}
-        </ion-col>
-      </ion-row>
-      <ion-row class="calendar-row" v-for="week in weeks" :key="`${week}`">
-        <ion-col 
-          class="calendar-date" 
-          @click="updateDateValue(day)" 
-          :class="{
-            'selected-date': isSelectedDate(day),
-            'error-text': fs?.hasErrors
-          }"
-          v-for="day in week" :key="day">
-          <ion-chip 
-            color="primary" 
-            style="font-weight: bold;
-            font-size:1.6rem;" 
-            v-if="isSelectedDate(day)">
-            {{ day }}
-          </ion-chip>
-          <span v-if="!isSelectedDate(day)">
-            {{ day > 0 ? day : '' }}
-          </span>
+        <ion-col size-sm="12" size-md="3">
+          <div>
+            <h1>Selected date</h1>
+            {{ fs?.formattedValue || 'None' }}
+          </div>
         </ion-col>
       </ion-row>
     </ion-grid>
@@ -180,7 +192,7 @@ ion-grid {
 }
 
 .calendar-day {
-  font-weight: bold;
+  /* font-weight: bold; */
 }
 
 .calendar-date {
