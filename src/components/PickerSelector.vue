@@ -17,8 +17,8 @@
                 </ion-button>
             </ion-col>
         </ion-row>
-        <ion-row>
-            <ion-col @click="onValue" class="ion-text-center ion-margin-vertical large-text"> 
+        <ion-row @click="onValue">
+            <ion-col class="ion-text-center ion-margin-vertical large-text"> 
                 {{ value }}
             </ion-col>
         </ion-row>
@@ -64,6 +64,9 @@ const onIncrement = () => emit('onIncrement')
 const onDecrement = () => emit('onDecrement')
 </script>
 <style scoped>
+    ion-grid {
+        height: 100%;
+    }
     .w-button {
         width: 100%;
         height: 6vh;

@@ -14,7 +14,7 @@
                         <ion-col 
                             size-sm="12"
                             size-md="4"
-                            style="height: 13.4vh; font-size:1.5rem;"
+                            style="height: 12.4vh; font-size:2rem;"
                             v-for="(month, monthIndex) in monthRow" 
                             :key="monthIndex"
                             class="ion-padding ion-text-center">
@@ -49,11 +49,9 @@ import {
 defineProps({
     present: Boolean
 })
+
 const emit = defineEmits(['onMonth', 'onDismiss'])
 
-function xxx() {
-    alert('Ariba!')
-}
 const months = [
     ["Jan", "Feb", "Mar"], 
     ["Apr", "May", "Jun"], 

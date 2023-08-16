@@ -7,6 +7,7 @@
             {{ fs?.formattedValue || 'DD/MM/YYYY' }}
         </h1>
         <calendar-months @on-month="selectMonth" @on-dismiss="showMonthSelector=false" :present="showMonthSelector"/>
+        <day-picker :date="fs?.meta?.date" @on-day="selectDay" @on-dismiss="showDaySelector=false" :present="showDaySelector" />
         <ion-grid :class="{ 'error-border' : fs?.hasErrors }" class="his-floating-keyboard">
             <ion-row>
                 <ion-col sm-size="12">
@@ -27,6 +28,7 @@
                 <ion-col sm-size="12"> 
                     <picker-selector
                         :value="day"
+                        @onValue="showDaySelector = true"
                         @onIncrement="add('day')"
                         @onDecrement="subtract('day')"
                     />
@@ -42,6 +44,7 @@ import { FieldState } from "@/interfaces";
 import { IonGrid, IonCol, IonRow } from '@ionic/vue'
 import { PropType, computed, ref, watch } from "vue";
 import CalendarMonths from "@/components/MonthPicker.vue"
+import DayPicker from "@/components/DayPicker.vue";
 
 const props = defineProps({
     fs: {
@@ -55,6 +58,7 @@ const props = defineProps({
 })
 
 const showMonthSelector = ref(false)
+const showDaySelector = ref(false)
 const year = computed(() => `${dayjs(props.fs?.meta?.date).get('year')}`)
 const month = computed(() => dayjs(props.fs?.meta?.date).format('MMMM'))
 const day = computed(() => `${dayjs(props.fs?.meta?.date).format('DD')}`)
@@ -95,6 +99,16 @@ function subtract(unit: 'month'|'year'|'day') {
             date: dayjs(props.fs?.meta?.date).subtract(1, unit)
         }
     })
+}
+
+function selectDay(day: number) {
+    updateState({
+        meta: {
+            ...(props.fs?.meta||{}),
+            date: dayjs(props.fs?.meta?.date).set('date', day)
+        }
+    })
+    showDaySelector.value = false
 }
 
 function selectMonth(month: number) {
