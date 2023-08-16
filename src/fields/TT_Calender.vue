@@ -1,5 +1,6 @@
 <template>
   <div>
+    <calendar-months @on-month="selectMonth" @on-dismiss="canShowMonthSelector=false" :present="canShowMonthSelector"/>
     <ion-grid>
       <ion-row>
         <ion-col size-sm="12" size-md="9">
@@ -11,7 +12,7 @@
                 </ion-button>
               </ion-col>
               <ion-col size="6" class="ion-text-center">
-                <ion-button color="dark" fill="clear" style="font-size:1.3rem; font-weight: bold;">
+                <ion-button @click="canShowMonthSelector=true" color="dark" fill="clear" style="font-size:1.3rem; font-weight: bold;">
                   {{displayDate}}
                 </ion-button>
               </ion-col>
@@ -75,7 +76,9 @@ import {
   arrowForward
 } from "ionicons/icons"
 import dayjs from "dayjs";
-import { PropType, computed, watch } from 'vue';
+import { PropType, computed, ref, watch } from 'vue';
+import CalendarMonths from "@/components/MonthPicker.vue"
+
 const props = defineProps({
   fs: {
     type: Object as PropType<FieldState>,
@@ -86,6 +89,8 @@ const props = defineProps({
     require: true
   }
 })
+
+const canShowMonthSelector = ref(false)
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -170,6 +175,18 @@ function moveDownMonth() {
   }
 }
 
+function selectMonth(month: number) {
+  if (props.update) {
+    props.update({
+      meta: {
+        ...(props.fs?.meta||{}),
+        calendarDate: freeDate.value.set('month', month)
+      }
+    })
+    canShowMonthSelector.value=false
+  }
+}
+
 watch(() => props.fs, (fs) => {
   if (fs && !fs.meta?.calendarInitialised) {
     if (props.update) {
@@ -191,12 +208,8 @@ ion-grid {
   height: 100%;
 }
 
-.calendar-day {
-  /* font-weight: bold; */
-}
-
 .calendar-date {
-  height: 11.8vh;
+  height: 11.7vh;
   font-size: 1.5rem;
   border: 1px solid #d0d0d0;
 }

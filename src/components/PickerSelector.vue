@@ -18,7 +18,7 @@
             </ion-col>
         </ion-row>
         <ion-row>
-            <ion-col class="ion-text-center ion-margin-vertical large-text"> 
+            <ion-col @click="onValue" class="ion-text-center ion-margin-vertical large-text"> 
                 {{ value }}
             </ion-col>
         </ion-row>
@@ -56,9 +56,10 @@ defineProps({
 
 const emit = defineEmits([
     'onIncrement',
-    'onDecrement'
+    'onDecrement',
+    'onValue'
 ])
-
+const onValue = () => emit('onValue')
 const onIncrement = () => emit('onIncrement')
 const onDecrement = () => emit('onDecrement')
 </script>
