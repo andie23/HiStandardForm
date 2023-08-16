@@ -1,6 +1,7 @@
 <template>
   <div>
     <calendar-months @on-month="selectMonth" @on-dismiss="canShowMonthSelector=false" :present="canShowMonthSelector"/>
+    <year-picker :date="fs?.rawValue" @on-year="selectYear" @on-dismiss="canShowYearSelector=false" :present="canShowYearSelector" />
     <ion-grid>
       <ion-row>
         <ion-col size-sm="12" size-md="9">
@@ -12,8 +13,11 @@
                 </ion-button>
               </ion-col>
               <ion-col size="6" class="ion-text-center">
-                <ion-button @click="canShowMonthSelector=true" color="dark" fill="clear" style="font-size:1.3rem; font-weight: bold;">
-                  {{displayDate}}
+                <ion-button @click="canShowMonthSelector=true" color="light" mode="ios" style="font-size:1.0rem;font-weight: bold;">
+                  {{displayMonth}}
+                </ion-button>
+                <ion-button @click="canShowYearSelector=true" color="light" mode="ios" style="font-size:1.0rem;font-weight: bold;">
+                  {{displayYear}}
                 </ion-button>
               </ion-col>
               <ion-col size="3" class="ion-text-end">
@@ -24,7 +28,7 @@
             </ion-row>
             <ion-row>
               <ion-col class="calendar-day" v-for="day in days" :key="day">
-                {{ day }}
+                <b>{{ day }}</b>
               </ion-col>
             </ion-row>
             <ion-row class="calendar-row" v-for="week in weeks" :key="`${week}`">
@@ -78,6 +82,7 @@ import {
 import dayjs from "dayjs";
 import { PropType, computed, ref, watch } from 'vue';
 import CalendarMonths from "@/components/MonthPicker.vue"
+import YearPicker from "@/components/YearPicker.vue";
 
 const props = defineProps({
   fs: {
@@ -91,12 +96,14 @@ const props = defineProps({
 })
 
 const canShowMonthSelector = ref(false)
+const canShowYearSelector = ref(false)
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 const freeDate = computed(() => dayjs(props.fs?.meta?.calendarDate))
 
-const displayDate = computed(() => freeDate.value.format('MMMM YYYY'))
+const displayYear = computed(() => freeDate.value.format('YYYY'))
+const displayMonth = computed(() => freeDate.value.format('MMMM'))
 
 const weeks = computed(() => {
   const currentDate = freeDate.value
@@ -187,6 +194,18 @@ function selectMonth(month: number) {
   }
 }
 
+function selectYear(year: number) {
+  if (props.update) {
+    props.update({
+      meta: {
+        ...(props.fs?.meta||{}),
+        calendarDate: freeDate.value.set('year', year)
+      }
+    })
+  }
+  canShowYearSelector.value =false
+}
+
 watch(() => props.fs, (fs) => {
   if (fs && !fs.meta?.calendarInitialised) {
     if (props.update) {
@@ -209,7 +228,7 @@ ion-grid {
 }
 
 .calendar-date {
-  height: 11.7vh;
+  height: 11.4vh;
   font-size: 1.5rem;
   border: 1px solid #d0d0d0;
 }

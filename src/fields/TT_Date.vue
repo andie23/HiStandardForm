@@ -8,11 +8,14 @@
         </h1>
         <calendar-months @on-month="selectMonth" @on-dismiss="showMonthSelector=false" :present="showMonthSelector"/>
         <day-picker :date="fs?.meta?.date" @on-day="selectDay" @on-dismiss="showDaySelector=false" :present="showDaySelector" />
+        <year-picker :date="fs?.meta?.date" @on-year="selectYear" @on-dismiss="showYearSelector=false" :present="showYearSelector"/>
+
         <ion-grid :class="{ 'error-border' : fs?.hasErrors }" class="his-floating-keyboard">
             <ion-row>
                 <ion-col sm-size="12">
                     <picker-selector
                         :value="year"
+                        @onValue="showYearSelector=true"
                         @onIncrement="add('year')"
                         @onDecrement="subtract('year')"
                     />
@@ -20,7 +23,7 @@
                 <ion-col sm-size="12"> 
                     <picker-selector
                         :value="month"
-                        @onValue="showMonthSelector = true"
+                        @onValue="showMonthSelector=true"
                         @onIncrement="add('month')"
                         @onDecrement="subtract('month')"
                     />
@@ -28,7 +31,7 @@
                 <ion-col sm-size="12"> 
                     <picker-selector
                         :value="day"
-                        @onValue="showDaySelector = true"
+                        @onValue="showDaySelector=true"
                         @onIncrement="add('day')"
                         @onDecrement="subtract('day')"
                     />
@@ -45,6 +48,7 @@ import { IonGrid, IonCol, IonRow } from '@ionic/vue'
 import { PropType, computed, ref, watch } from "vue";
 import CalendarMonths from "@/components/MonthPicker.vue"
 import DayPicker from "@/components/DayPicker.vue";
+import YearPicker from "@/components/YearPicker.vue";
 
 const props = defineProps({
     fs: {
@@ -59,6 +63,7 @@ const props = defineProps({
 
 const showMonthSelector = ref(false)
 const showDaySelector = ref(false)
+const showYearSelector = ref(false)
 const year = computed(() => `${dayjs(props.fs?.meta?.date).get('year')}`)
 const month = computed(() => dayjs(props.fs?.meta?.date).format('MMMM'))
 const day = computed(() => `${dayjs(props.fs?.meta?.date).format('DD')}`)
@@ -109,6 +114,16 @@ function selectDay(day: number) {
         }
     })
     showDaySelector.value = false
+}
+
+function selectYear(year: number) {
+    updateState({
+        meta: {
+            ...(props.fs?.meta||{}),
+            date: dayjs(props.fs?.meta?.date).set('year', year)
+        }
+    })
+    showYearSelector.value =false
 }
 
 function selectMonth(month: number) {

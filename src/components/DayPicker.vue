@@ -93,7 +93,7 @@ ion-grid {
 .calendar-date {
     height: 8.5vh;
     font-size: 2rem;
-    border: 1px solid #d0d0d0;
+    border: 1px solid #f0efef;
 }
 
 .selected-date {

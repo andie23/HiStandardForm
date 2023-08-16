@@ -14,7 +14,7 @@
                         <ion-col 
                             size-sm="12"
                             size-md="4"
-                            style="height: 12.4vh; font-size:2rem;"
+                            style="height: 12.3vh; font-size:2rem;"
                             v-for="(month, monthIndex) in monthRow" 
                             :key="monthIndex"
                             class="ion-padding ion-text-center">

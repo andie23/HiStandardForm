@@ -26,3 +26,11 @@ export async function toast(message: string, color:'warning'|'danger'|'success',
        position: 'top'
     })).present()
 }
+
+export function chunk(arr: Array<any>, size: number) {
+    const chunkedArray = [];
+    for (let i = 0; i < arr.length; i += size) {
+      chunkedArray.push(arr.slice(i, i + size));
+    }
+    return chunkedArray;
+}
