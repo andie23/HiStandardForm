@@ -11,12 +11,12 @@
         <year-picker :date="fs?.meta?.date" @on-year="selectYear" @on-dismiss="showYearSelector=false" :present="showYearSelector"/>
         <ion-grid :class="{ 'error-border' : fs?.hasErrors }" class="his-floating-keyboard">
             <ion-row>
-                <ion-col sm-size="12">
+                <ion-col sm-size="12"> 
                     <picker-selector
-                        :value="year"
-                        @onValue="showYearSelector=true"
-                        @onIncrement="add('year')"
-                        @onDecrement="subtract('year')"
+                        :value="day"
+                        @onValue="showDaySelector=true"
+                        @onIncrement="add('day')"
+                        @onDecrement="subtract('day')"
                     />
                 </ion-col>
                 <ion-col sm-size="12"> 
@@ -27,12 +27,12 @@
                         @onDecrement="subtract('month')"
                     />
                 </ion-col>
-                <ion-col sm-size="12"> 
+                <ion-col sm-size="12">
                     <picker-selector
-                        :value="day"
-                        @onValue="showDaySelector=true"
-                        @onIncrement="add('day')"
-                        @onDecrement="subtract('day')"
+                        :value="year"
+                        @onValue="showYearSelector=true"
+                        @onIncrement="add('year')"
+                        @onDecrement="subtract('year')"
                     />
                 </ion-col>
             </ion-row>
