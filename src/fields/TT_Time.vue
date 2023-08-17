@@ -6,12 +6,21 @@
             style="font-size:3.0rem;">
             {{ fs?.formattedValue || 'HH:MM' }}
         </h1>
+        <num-picker 
+            :min="0"
+            @on-num="selectNum" 
+            :present="showSelectNum"
+            @on-dismiss="showSelectNum=false" 
+            :max="typeSelected === 'Hours' ? 23 : typeSelected === 'Minutes' ? 59: 0"
+            :title="typeSelected ? 'Select ' + typeSelected : '-'" 
+        />
         <ion-grid :class="{ 'error-border' : fs?.hasErrors }" class="his-floating-keyboard">
             <ion-row>
                 <ion-col sm-size="12">
                     <picker-selector
                         label="Hours"
                         :value="hours"
+                        @onValue="onValueSelected('Hours')"
                         @onIncrement="addHours"
                         @onDecrement="subtractHours"
                     />
@@ -20,6 +29,7 @@
                     <picker-selector
                         label="Minutes"
                         :value="minutes"
+                        @onValue="onValueSelected('Minutes')"
                         @onIncrement="addMinutes"
                         @onDecrement="subtractMinutes"
                     />
@@ -32,7 +42,8 @@
 import PickerSelector from "@/components/PickerSelector.vue"
 import { FieldState } from "@/interfaces";
 import { IonGrid, IonCol, IonRow } from '@ionic/vue'
-import { PropType, computed, watch } from "vue";
+import { PropType, computed, ref, watch } from "vue";
+import NumPicker from "@/components/NumPicker.vue";
 
 const props = defineProps({
     fs: {
@@ -45,8 +56,27 @@ const props = defineProps({
     }
 })
 
+const showSelectNum = ref(false)
+const typeSelected = ref<'Hours'|'Minutes'|''>('')
 const hours = computed(() => fmtNumber(props.fs?.meta?.hours))
 const minutes = computed(() => fmtNumber(props.fs?.meta?.minutes))
+
+function selectNum(num: number) {
+    if (typeSelected.value === 'Hours') {
+        updateState({
+            meta: { ...props.fs?.meta, hours: fmtNumber(num) }
+        })
+    } else {
+        updateState({
+            meta: { ...props.fs?.meta, minutes: fmtNumber(num) }
+        })
+    }
+}
+
+function onValueSelected(unit: "Hours" | "Minutes") {
+    typeSelected.value = unit
+    showSelectNum.value = true
+}
 
 function fmtNumber(num: number) {
     if (typeof num === 'number') {

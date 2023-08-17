@@ -20,12 +20,13 @@
                         <ion-col 
                             size-sm="12"
                             size-md="4"
-                            style="height: 12.4vh; font-size:2rem;"
+                            style="height: 12.4vh;"
                             v-for="(year, yearIndex) in yearRow" 
                             :key="yearIndex"
                             class="ion-padding ion-text-center">
                            <ion-button
-                            color="dark"                         
+                            color="dark"
+                            style="font-size:2rem;"                      
                             @click="emit('onYear', year)"
                              size="large"
                              fill="clear">
