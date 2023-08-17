@@ -6,10 +6,9 @@
             style="font-size:3.0rem;">
             {{ fs?.formattedValue || 'DD/MM/YYYY' }}
         </h1>
-        <calendar-months @on-month="selectMonth" @on-dismiss="showMonthSelector=false" :present="showMonthSelector"/>
+        <calendar-months :date="fs?.meta?.date" @on-month="selectMonth" @on-dismiss="showMonthSelector=false" :present="showMonthSelector"/>
         <day-picker :date="fs?.meta?.date" @on-day="selectDay" @on-dismiss="showDaySelector=false" :present="showDaySelector" />
         <year-picker :date="fs?.meta?.date" @on-year="selectYear" @on-dismiss="showYearSelector=false" :present="showYearSelector"/>
-
         <ion-grid :class="{ 'error-border' : fs?.hasErrors }" class="his-floating-keyboard">
             <ion-row>
                 <ion-col sm-size="12">

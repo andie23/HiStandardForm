@@ -20,7 +20,15 @@
                             class="calendar-date ion-padding"
                             @click="day > 0 ? emit('onDay', day): null"
                             v-for="day in week" :key="day">
-                            {{ day > 0 ? day : '' }}
+                            <ion-chip 
+                                color="primary" 
+                                style="font-size:1.4rem;font-weight:bold;" 
+                                v-if="`${currentDay}` === `${day}`">
+                                {{ day > 0 ? day : '' }}
+                            </ion-chip>
+                            <span v-if="`${currentDay}` != `${day}`">
+                                {{ day > 0 ? day : '' }}
+                            </span>
                         </ion-col>
                     </ion-row>
                 </ion-grid>
@@ -31,6 +39,7 @@
 <script lang="ts" setup>
 import {
     IonPage,
+    IonChip,
     IonContent,
     IonTitle,
     IonHeader,
@@ -51,6 +60,8 @@ const props = defineProps({
 const emit = defineEmits(['onDay', 'onDismiss'])
 
 const days = ['Sun', 'Mon', 'Tues', 'Wed', 'Thurs', 'Fri', 'Sat']
+
+const currentDay = computed(() => dayjs(props.date).format('D'))
 
 const weeks = computed(() => {
     const currentDate = dayjs(props.date)

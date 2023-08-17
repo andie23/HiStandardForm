@@ -1,6 +1,6 @@
 <template>
   <div>
-    <calendar-months @on-month="selectMonth" @on-dismiss="canShowMonthSelector=false" :present="canShowMonthSelector"/>
+    <calendar-months :date="freeDate.format('YYYY-MM-DD')" @on-month="selectMonth" @on-dismiss="canShowMonthSelector=false" :present="canShowMonthSelector"/>
     <year-picker :date="fs?.rawValue" @on-year="selectYear" @on-dismiss="canShowYearSelector=false" :present="canShowYearSelector" />
     <ion-grid>
       <ion-row>

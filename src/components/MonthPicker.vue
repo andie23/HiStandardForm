@@ -19,10 +19,11 @@
                             :key="monthIndex"
                             class="ion-padding ion-text-center">
                            <ion-button
-                            color="dark"                         
+                            mode="ios"
+                            :color="currentMonth.toUpperCase() === month.toUpperCase() ? 'primary' : 'dark'"
+                            :fill="currentMonth.toUpperCase() === month.toUpperCase() ? 'solid' : 'clear'"
                             @click="emit('onMonth', shortMonthToNumeric[month])"
-                             size="large"
-                             fill="clear">
+                             size="large">
                              {{ month }}
                             </ion-button>
                         </ion-col>
@@ -45,8 +46,11 @@ import {
     IonCol, 
     IonRow 
 } from "@ionic/vue"
+import dayjs from "dayjs";
+import { computed } from "vue";
 
-defineProps({
+const props = defineProps({
+    date: String,
     present: Boolean
 })
 
@@ -58,6 +62,9 @@ const months = [
     ["Jul", "Aug", "Sep"], 
     ["Oct", "Nov", "Dec"]
 ]
+
+const currentMonth = computed(() => dayjs(props.date).format('MMM'))
+
 const shortMonthToNumeric: Record<string, number> = {
   Jan: 0,
   Feb: 1,
