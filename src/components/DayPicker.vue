@@ -17,18 +17,12 @@
                     </ion-row>
                     <ion-row class="calendar-row" v-for="week in weeks" :key="`${week}`">
                         <ion-col
+                            v-for="day in week" 
                             class="calendar-date ion-padding"
+                            :class="{ 'selected-date': `${currentDay}` === `${day}` }"
                             @click="day > 0 ? emit('onDay', day): null"
-                            v-for="day in week" :key="day">
-                            <ion-chip 
-                                color="primary" 
-                                style="font-size:1.4rem;font-weight:bold;" 
-                                v-if="`${currentDay}` === `${day}`">
-                                {{ day > 0 ? day : '' }}
-                            </ion-chip>
-                            <span v-if="`${currentDay}` != `${day}`">
-                                {{ day > 0 ? day : '' }}
-                            </span>
+                            :key="day">
+                            {{ day > 0 ? day : '' }}
                         </ion-col>
                     </ion-row>
                 </ion-grid>
@@ -39,7 +33,6 @@
 <script lang="ts" setup>
 import {
     IonPage,
-    IonChip,
     IonContent,
     IonTitle,
     IonHeader,
@@ -108,6 +101,7 @@ ion-grid {
 }
 
 .selected-date {
-    border: solid 1px #6284f3!important;
+    color: white;
+    background-color: #3880ff!important;
 }
 </style>

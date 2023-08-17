@@ -14,11 +14,12 @@
                         <ion-col 
                             size-sm="12"
                             size-md="4"
-                            style="height: 12.3vh; font-size:2rem;"
+                            style="height: 12.3vh;"
                             v-for="(month, monthIndex) in monthRow" 
                             :key="monthIndex"
                             class="ion-padding ion-text-center">
                            <ion-button
+                            style="font-size:2rem;"
                             mode="ios"
                             :color="currentMonth.toUpperCase() === month.toUpperCase() ? 'primary' : 'dark'"
                             :fill="currentMonth.toUpperCase() === month.toUpperCase() ? 'solid' : 'clear'"

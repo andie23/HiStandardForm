@@ -25,20 +25,13 @@
                             :key="yearIndex"
                             class="ion-padding ion-text-center">
                            <ion-button
-                            color="dark"
+                            size="large"
+                            mode="ios"
+                            :color="year === selectedYear ? 'primary' : 'dark'"
+                            :fill="year === selectedYear ? 'solid' : 'clear'"
                             style="font-size:2rem;"                      
-                            @click="emit('onYear', year)"
-                             size="large"
-                             fill="clear">
-                                <ion-chip 
-                                    color="primary" 
-                                    style="font-weight:bold;font-size: 1.4rem;" 
-                                    v-if="year === selectedYear">
-                                    {{ year }}
-                                </ion-chip>
-                                <span v-else>
+                            @click="emit('onYear', year)">
                                 {{ year }}
-                                </span>
                             </ion-button>
                         </ion-col>
                     </ion-row>
@@ -48,8 +41,7 @@
     </ion-modal>
 </template>
 <script setup lang="ts">
-import { 
-    IonChip,
+import {
     IonIcon,
     IonButton,
     IonPage,
