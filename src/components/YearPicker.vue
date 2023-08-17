@@ -8,6 +8,8 @@
                     </ion-button>
                     <ion-title class="ion-text-center">
                         Select a year
+                        <br/>
+                        <small>{{ minYear + 1 }} to {{ maxYear }}</small>
                     </ion-title>
                     <ion-button @click="yearUp" color="dark" slot="end" size="large" fill="clear">
                         <ion-icon :icon="arrowForward"/>
