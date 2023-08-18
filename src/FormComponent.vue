@@ -45,6 +45,7 @@
             </ion-toolbar>
         </ion-header>
         <ion-content id="main-content">
+            <ion-progress-bar v-if="activeField?.isLoading" type="indeterminate"/>
             <div v-if="activeField && activeField.type">
                 <transition :name="transitionAnimationName">
                     <component
@@ -115,6 +116,7 @@
 
 <script lang="ts" setup>
 import {
+    IonProgressBar,
     IonLabel,
     IonButtons,
     IonMenuButton,
@@ -368,14 +370,29 @@ async function mountField(newField: FieldState) {
     
     fs = {...(await onEvent('onload', fs)), available: true}
 
-    if (!fs.options?.length && fs._field.options) {
-        fs.options = await fs._field.options(fs, allFields.value)
-    }
-
     fieldID.value = fs.id||''
 
     writeToActiveField(fs)
 
+    if (!fs.options?.length && fs._field.options) {
+        const options = fs._field.options(fs, allFields.value)
+        if (options instanceof Promise) {
+            writeToActiveField({...fs, isLoading: true})
+            options.then((data: any) => writeToActiveField({
+                ...fs, 
+                options: data, 
+                isLoading: false
+            })).catch(() => writeToActiveField({
+                ...fs, 
+                isLoading: false
+            }))
+        } else {
+            writeToActiveField({
+                ...fs, 
+                options 
+            })
+        }
+    }
     if (fs.hasErrors) toast('This field has an error, please check the form', 'warning')
 }
 
