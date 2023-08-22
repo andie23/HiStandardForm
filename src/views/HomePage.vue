@@ -20,11 +20,30 @@ const fields: TouchFieldV2[] = [
     id: 'barcode',
     helpText: "Barcode",
     type: "Calendar",
+    onEvent: (e) => {
+      switch (e.state) {
+        case 'onButtonAction' :
+          console.log('A button has been clicked ', e.detail.id);
+          break;
+        case 'beforeNext':
+          console.log('Before next event has been triggered')
+          break;
+        case 'init':
+          console.log('Initial hook has been triggered')
+          break;
+        case 'onBack':
+          console.log("Going back");
+          break;
+      }
+    }
   },
   {
     id: 'time',
     helpText: "Time",
-    type: "Time"
+    type: "Time",
+    onEvent: (e) => {
+      console.log(e.state, e.detail)
+    }
   },
   {
     id: 'date',
