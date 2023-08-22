@@ -212,10 +212,10 @@ describe('Form events tests', () => {
             helpText: "First page",
             type: 'Text',
             isRequired: () => false,
-            onEvent: (state) => {
-              if (state === 'beforeNext') {
+            onEvent: (e) => {
+              if (e.state === 'beforeNext') {
                 return {
-                  activeField: {
+                  fs: {
                     helpText: "I have changed something",
                     canNext: false
                   }
@@ -245,7 +245,7 @@ describe('Form events tests', () => {
     expect((await header(form)).text()).toMatch('First page')
   })
 
-  it('Runs all validations when finish action is triggered by the last field', async () => {
+  it('Executes all form validations at the end of the form and generates error messages on the side menu and fails to proceed.', async () => {
     const form = mount(FormComponent, {
       props: {
         onFinish: () => undefined,
@@ -255,9 +255,9 @@ describe('Form events tests', () => {
             helpText: "First page",
             type: "Text",
             isRequired: () => false,
-            onEvent: (state: string, f: any, a: any) => {
-              if (state === 'onload') {
-                f.buttons.mount.action(f, a, 'fourth_page')
+            onEvent: (e: any) => {
+              if (e.state === 'onload') {
+                e.fs.buttons.mount.action(e.fs, e.allFields, 'fourth_page')
               }
             }
           },
@@ -289,9 +289,9 @@ describe('Form events tests', () => {
 
     await waiting(form)
 
-    expect((await errorSection(form).text())).toMatch('Required data is missing')
+    const sideMenuErrors: any = form.findAll('[data-test="side-menu-highlighted-error-field"]')
 
-    expect((await header(form)).text()).toMatch('Second page');
+    expect(sideMenuErrors.length).toEqual(2)
   })
 })
 

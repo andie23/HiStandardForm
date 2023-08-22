@@ -14,7 +14,9 @@
                         :disabled="activeField?.index === field?.index"
                         v-for="(field, i) in navigationFields" :key="i"
                         @click="onTeleport(field)">
-                        <ion-label :color="field.hasErrors ? 'danger' : ''"> 
+                        <ion-label 
+                            :color="field.hasErrors ? 'danger' : ''" 
+                            :data-test="field.hasErrors ? 'side-menu-highlighted-error-field' :''">
                             {{ `${i + 1}. ${field.helpText}` }} <ion-text v-if="field.isRequired">*</ion-text> :
                             <small>{{ field.formattedValue||'(Empty)' }}</small>
                         </ion-label>
@@ -345,12 +347,16 @@ async function onInitField(fs: FieldState) {
  * @param event 
  * @param fs 
  */
-async function onEvent(event: FieldEvent, fs: FieldState): Promise<FieldState> {
-    const data = allFields.value||{}
+async function onEvent(event: FieldEvent, fs: FieldState, detail:any=null): Promise<FieldState> {
     let fieldState = {...fs}
     if (fieldState._field.onEvent) {
-        const output: any = (await fieldState._field.onEvent(event, fs, data))||{}
-        fieldState = { ...fs, ...(output?.activeField||{}) }
+        const output = (await fieldState._field.onEvent({
+            detail,
+            fs: fieldState,
+            state: event,
+            allFields: {...allFields.value||{}},
+        }))||{}
+        fieldState = { ...fieldState, ...(output?.fs||{}) }
         allFields.value = { ...allFields.value, ...(output?.allFields||{})}
     }
     return fieldState
@@ -463,7 +469,6 @@ async function finish() {
     }
     // Navigate to the first known field which has the error
     if (invalidFieldToFixFirst) {
-        await mountField(invalidFieldToFixFirst)
         menuController.open('app-menu')
         return toast(`Field "${invalidFieldToFixFirst.helpText}" has an unresolved error! Please fix`, 'danger')
     }
@@ -538,11 +543,8 @@ async function next() {
 */
 async function onBtnAction(btn: TouchButton) {
     if (activeField.value) {
-        const updatedFields = await btn.action(activeField.value, allFields.value||{})
-        if (updatedFields != undefined) {
-            allFields.value = {...allFields.value, ...(updatedFields.allFields||{})}
-            writeToActiveField({ ...activeField.value, ...(updatedFields.fieldState||{})})
-        }
+        await btn.action(activeField.value, allFields.value||{})
+        onEvent('onButtonAction', activeField.value, btn)
     }
 }
 

@@ -42,3 +42,12 @@
     padding: 1%;
     overflow: hidden;
 }
+
+.vertically-align {
+    position: absolute;
+    width: 100%;
+    top: 50%;
+    margin: 0;
+    -ms-transform: translateY(-50%);
+    transform: translateY(-50%);
+}

@@ -4,19 +4,19 @@
     <year-picker :date="fs?.rawValue" @on-year="selectYear" @on-dismiss="canShowYearSelector=false" :present="canShowYearSelector" />
     <ion-grid>
       <ion-row>
-        <ion-col size-sm="12" size-md="9">
+        <ion-col size-sm="12" size-md="10">
           <ion-grid>
-            <ion-row>
+            <ion-row class="border">
               <ion-col size="3">
                 <ion-button color="dark" class="ion-text-start" fill="clear" @click="moveDownMonth">
                   <ion-icon size="large" :icon="arrowBack"></ion-icon>
                 </ion-button>
               </ion-col>
               <ion-col size="6" class="ion-text-center">
-                <ion-button @click="canShowMonthSelector=true" color="light" mode="ios" style="font-size:1.0rem;font-weight: bold;">
+                <ion-button @click="canShowMonthSelector=true" color="light" mode="ios" style="font-size:1.03rem;font-weight: bold;">
                   {{displayMonth}}
                 </ion-button>
-                <ion-button @click="canShowYearSelector=true" color="light" mode="ios" style="font-size:1.0rem;font-weight: bold;">
+                <ion-button @click="canShowYearSelector=true" color="light" mode="ios" style="font-size:1.03rem;font-weight: bold;">
                   {{displayYear}}
                 </ion-button>
               </ion-col>
@@ -27,7 +27,7 @@
               </ion-col>
             </ion-row>
             <ion-row>
-              <ion-col class="calendar-day" v-for="day in days" :key="day">
+              <ion-col class="calendar-day border" v-for="day in days" :key="day">
                 <b>{{ day }}</b>
               </ion-col>
             </ion-row>
@@ -54,9 +54,9 @@
             </ion-row>
           </ion-grid>
         </ion-col>
-        <ion-col size-sm="12" size-md="3">
+        <ion-col size-sm="12" size-md="2">
           <div>
-            <h1>Selected date</h1>
+            <h3>Selected date</h3>
             {{ fs?.formattedValue || 'None' }}
           </div>
         </ion-col>
@@ -225,6 +225,9 @@ watch(() => props.fs, (fs) => {
 <style scoped>
 ion-grid {
   height: 100%;
+}
+.border {
+  border: 1px solid #f0efef;
 }
 
 .calendar-date {

@@ -17,14 +17,9 @@ import { TouchFieldV2 } from '@/interfaces';
 
 const fields: TouchFieldV2[] = [
   {
-    id: 'calendar',
-    helpText: "Calendar",
-    type: "Calendar"
-  },
-  {
     id: 'barcode',
     helpText: "Barcode",
-    type: "Barcode"
+    type: "Calendar",
   },
   {
     id: 'time',
@@ -62,16 +57,16 @@ const fields: TouchFieldV2[] = [
     id: "multiple_things",
     helpText: "Select multiple things",
     type: "MultipleSelect",
-    onEvent: (state, f, a) => {
-      if (state === 'onUpdate') {
-        const helpText = `${f.helpText}`.split(" ")
-        const totalSelected = (f.valueOptions||[])?.filter((o: any) => o.isChecked).length
+    onEvent: (e) => {
+      if (e.state === 'onUpdate') {
+        const helpText = `${e.fs.helpText}`.split(" ")
+        const totalSelected = (e.fs.valueOptions||[])?.filter((o: any) => o.isChecked).length
         helpText[helpText.length-1] = `(${totalSelected})`
         if (totalSelected === 3) {
           return {
             allFields: {
               first_name: {
-                ...a.first_name,
+                ...e.allFields.first_name,
                 helpText: "Daniel justin"
               }
             }

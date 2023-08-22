@@ -16,13 +16,27 @@ export type TouchV2Fields =
     'YesNo' | 
     'Date' |
     'Time' |
-    'Barcode'
+    'Barcode' |
+    'Finish'
+
+export interface EventParams {
+    fs: FieldState;
+    allFields: Record<string, FieldState>;
+    state: FieldEvent,
+    detail?: any;
+}
+
+export interface EventOut {
+    fs?: Record<string, string|number>;
+    allFields?: Record<string, FieldState>;
+}
 
 /**
  * Event triggered by the field
  */
 export type FieldEvent = 
     'init' |
+    'onButtonAction' |
     'onload' |
     'unload' |
     'onClear' |
@@ -320,7 +334,7 @@ export interface TouchFieldV2 {
      * @param fields
      * @returns
      */
-    onEvent?: (state: FieldEvent, thisField: FieldState, allFields: Record<string, FieldState>) => { allFields?: Record<string, FieldState>, activeField?: Record<string, string|number> }|void;
+    onEvent?: (params: EventParams) => EventOut | void;
     /**
      * Use this to transform value data
      * @param thisField 
