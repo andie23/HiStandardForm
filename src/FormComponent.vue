@@ -544,7 +544,7 @@ async function next() {
 async function onBtnAction(btn: TouchButton) {
     if (activeField.value) {
         await btn.action(activeField.value, allFields.value||{})
-        onEvent('onButtonAction', activeField.value, btn)
+        await onEvent('onButtonAction', activeField.value, btn)
     }
 }
 
