@@ -16,8 +16,7 @@ export type TouchV2Fields =
     'YesNo' | 
     'Date' |
     'Time' |
-    'Barcode' |
-    'Finish'
+    'Barcode'
 
 export interface EventParams {
     fs: FieldState;
@@ -27,7 +26,7 @@ export interface EventParams {
 }
 
 export interface EventOut {
-    fs?: Record<string, string|number>;
+    fs?: Record<string, string|number|boolean>;
     allFields?: Record<string, FieldState>;
 }
 
@@ -287,20 +286,6 @@ export interface TouchFieldV2 {
      * @param thisField
      * @returns 
      */
-    init?: (allFields: Record<string, FieldState>) => Promise<FieldState>|FieldState;
-    /**
-     * Runs before unmounting active field. If canNext state is set to false, the field will not proceed..
-     * @param thisField 
-     * @param fields 
-     * @returns 
-     */
-    beforeNext?: (thisField: FieldState, allFields: Record<string, FieldState>) => Promise<FieldState>|FieldState;
-    /**
-     * Defines whether the field is optional or not.
-     * @param thisField
-     * @param fields
-     * @returns
-     */
     isRequired?: (thisField: FieldState, allFields: Record<string, FieldState>) => boolean;
     /**
      * Runs validation checks before proceeding to the next field.
@@ -354,12 +339,6 @@ export interface TouchFieldV2 {
      * @returns 
      */
     buttons?: Record<string, TouchButton>;
-    /**
-     * No values can be changed for Read only field
-     * @param fields 
-     * @returns 
-     */
-    isReadOnly?: (allFields: Record<string, FieldState>) => boolean;
     /**
      * Miscillenous field data
      */

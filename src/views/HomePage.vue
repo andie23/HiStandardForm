@@ -26,8 +26,11 @@ const fields: TouchFieldV2[] = [
           console.log('A button has been clicked ', e.detail.id);
           break;
         case 'beforeNext':
-          console.log('Before next event has been triggered')
-          break;
+          return { 
+            fs: { 
+              canNext: false
+            }
+          }
         case 'init':
           console.log('Initial hook has been triggered')
           break;

@@ -456,8 +456,10 @@ describe('Form navigation test', () => {
             helpText: "First page",
             type: "Text",
             isRequired: () => false,
-            beforeNext: (fs: any) => {
-              return { ...fs, canNext: false }
+            onEvent: (e: any) => {
+              if (e.state === 'beforeNext') {
+                return { fs: { ...e.fs, canNext: false }}
+              }
             }
           },
           {

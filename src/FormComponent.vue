@@ -331,15 +331,12 @@ async function clear() {
  * @param fs
  */
 async function onInitField(fs: FieldState) {
-    let nextField = { ...fs }
-    if (!nextField.initiated) {
-        nextField = await onEvent('init', nextField)
-        if (nextField._field.init) {
-            nextField = { ...nextField, ...(await nextField._field.init(allFields.value||{})) }
+    if (!fs.initiated) {
+        return {
+            ...(await onEvent('init', fs)), initiated: true
         }
-        nextField.initiated = true
     }
-    return nextField
+    return fs
 }
 
 /**
@@ -427,17 +424,10 @@ async function validateField(field: FieldState) {
  * @param field 
  */
 async function beforeNext(field: FieldState) {
-    let fs = {...field}
-
-    fs = await onEvent('beforeNext', fs)
-
-    if (fs._field.beforeNext) {
-        fs = {...fs, ...(await fs._field.beforeNext(fs, allFields.value||{}))}
-        if (typeof fs.canNext === 'boolean' && !fs.canNext) {
-            return { ok: false, fs }
-        }
+    const fs = {...field, ...(await onEvent('beforeNext', field))}
+    return {
+        fs, ok: typeof fs.canNext === 'boolean' ? fs.canNext : true
     }
-    return {ok: true, fs}
 }
 
 async function resolveComputedValues() {
