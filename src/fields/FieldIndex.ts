@@ -10,5 +10,6 @@ export default {
     'MultiYesNo': 'TT_Multi_Yes_No.vue',
     'Date': 'TT_Date.vue',
     'Time': 'TT_Time.vue',
+    'InputMask': 'TT_InputMask.vue'
   } as Record<string, string>
   

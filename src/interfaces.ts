@@ -16,7 +16,8 @@ export type TouchV2Fields =
     'YesNo' | 
     'Date' |
     'Time' |
-    'Barcode'
+    'Barcode' |
+    'InputMask'
 
 export interface EventParams {
     fs: FieldState;
@@ -47,6 +48,7 @@ export type FieldEvent =
     'onBack'
 
 export interface Option {
+    id?: string|number;
     /**
      * Display text for option
      */

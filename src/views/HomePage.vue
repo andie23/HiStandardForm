@@ -17,6 +17,58 @@ import { TouchFieldV2 } from '@/interfaces';
 
 const fields: TouchFieldV2[] = [
   {
+    id: 'mask',
+    helpText: 'IP Address',
+    type: 'InputMask',
+    meta: {
+      delimiter: '.'
+    },
+    options: () => {
+      return [
+        {
+          id: 1,
+          label: "255",
+          value: '',
+          meta: {
+            type: 'numeric',
+            max: 255,
+            maxlength: 3
+          }
+        },
+        {
+          id: 2,
+          label: "255",
+          value: '',
+          meta: {
+            type: 'numeric',
+            max: 255,
+            maxlength: 3
+          }
+        },
+        {
+          id: 3,
+          label: "255",
+          value: "",
+          meta: {
+            type: 'numeric',
+            max: 255,
+            maxlength: 3
+          }
+        },
+        {
+          id: 4,
+          label: "255",
+          value: "",
+          meta: {
+            type: 'numeric',
+            max: 255,
+            maxlength: 3
+          }
+        }
+      ]
+    }
+  },
+  {
     id: 'barcode',
     helpText: "Barcode",
     type: "Calendar",
@@ -26,13 +78,10 @@ const fields: TouchFieldV2[] = [
           console.log('A button has been clicked ', e.detail.id);
           break;
         case 'beforeNext':
-          return { 
-            fs: { 
-              canNext: false
-            }
-          }
+          console.log("Before next hook has been triggered!");
+          break;
         case 'init':
-          console.log('Initial hook has been triggered')
+          console.log('Initial hook has been triggered');
           break;
         case 'onBack':
           console.log("Going back");
