@@ -1,5 +1,6 @@
 <template>
     <ion-page>
+        <!--Start of form navigation options-->
         <ion-menu menu-id="app-menu" content-id="main-content" type="reveal">
             <ion-header>
                 <ion-toolbar>
@@ -24,11 +25,14 @@
                 </ion-list>
             </ion-content>
         </ion-menu>
+        <!--End of Form Navigation options-->
         <ion-header>
             <ion-toolbar>
+                <!--Form navigation trigger-->
                 <ion-buttons slot="start">
-                    <ion-menu-button></ion-menu-button>
+                    <ion-menu-button/>
                 </ion-buttons>
+                <!--Title sections-->
                 <ion-title :color="activeField?.hasErrors ? 'danger' : ''" data-test="header">
                     {{ activeField?.helpText||'-' }}
                     <ion-text v-if="activeField?.isRequired" color="danger">
@@ -41,9 +45,25 @@
                         {{ activeField.error }}
                     </ion-chip>
                 </ion-title>
+                <!--Shows current form label-->
                 <ion-chip style="font-size:1.4rem;" color="success" v-if="formLabel" slot="end">
                     {{ formLabel }}
                 </ion-chip>
+                <!-- Form configuration options are done here!-->
+                <ion-button slot="end" fill="clear" color="dark" id="nav-trigger">
+                    <ion-icon :icon="ellipsisVertical"></ion-icon>
+                </ion-button>
+                <ion-popover trigger="nav-trigger" triggerAction="click">
+                    <ion-content>
+                        <ion-list>
+                           <ion-item lines="none">
+                                <ion-checkbox slot="start" v-model="activeField.showVirtualKeyboard"></ion-checkbox>
+                                <ion-label>Page keyboard</ion-label>
+                           </ion-item>
+                        </ion-list>
+                    </ion-content>
+                </ion-popover>
+                <!--End of form configuration components-->
             </ion-toolbar>
         </ion-header>
         <ion-content id="main-content">
@@ -82,22 +102,6 @@
                     keySize="variable"
                 />
             </ion-toolbar>
-            <ion-toolbar v-if="activeField?.primaryVirtualKeyboard?.length && activeField?.virtualKeyboardEnabled">
-                <ion-button
-                    mode="ios"
-                    v-if="!activeField.showVirtualKeyboard" 
-                    @click="activeField.showVirtualKeyboard = true"
-                    slot="end">
-                    Show Keyboard
-                </ion-button>
-                <ion-button 
-                    mode="ios"
-                    v-if="activeField.showVirtualKeyboard" 
-                    @click="activeField.showVirtualKeyboard = false"
-                    slot="end">
-                    Hide Keyboard
-                </ion-button>
-            </ion-toolbar>
             <ion-toolbar color="dark" data-test="footer">
                 <ion-button
                     mode="ios"
@@ -118,8 +122,10 @@
 
 <script lang="ts" setup>
 import {
+    IonIcon,
     IonProgressBar,
     IonLabel,
+    IonCheckbox,
     IonButtons,
     IonMenuButton,
     IonMenu,
@@ -134,8 +140,12 @@ import {
     IonFooter,
     IonButton,
     IonChip,
+    IonPopover,
     menuController
 } from "@ionic/vue"
+import {
+    ellipsisVertical
+} from "ionicons/icons"
 import fieldsComponents from "./fields/FieldIndex"
 import { PropType, computed, defineAsyncComponent, ref, watch } from 'vue';
 import { FieldState, FieldEvent, TouchFieldV2, TouchButton } from './interfaces';
