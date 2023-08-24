@@ -19,7 +19,7 @@
                             :key="monthIndex"
                             class="ion-padding ion-text-center">
                            <ion-button
-                            style="font-size:2rem;"
+                            style="font-size:1.6rem;"
                             mode="ios"
                             :color="currentMonth.toUpperCase() === month.toUpperCase() ? 'primary' : 'dark'"
                             :fill="currentMonth.toUpperCase() === month.toUpperCase() ? 'solid' : 'clear'"

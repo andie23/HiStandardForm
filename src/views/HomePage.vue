@@ -17,6 +17,11 @@ import { TouchFieldV2 } from '@/interfaces';
 
 const fields: TouchFieldV2[] = [
   {
+    id: "test",
+    helpText: "Calendar",
+    type: "Calendar"
+  },
+  {
     id: 'mask',
     helpText: 'IP Address',
     type: 'InputMask',
@@ -27,41 +32,37 @@ const fields: TouchFieldV2[] = [
       return [
         {
           id: 1,
-          label: "255",
+          label: "0",
           value: '',
           meta: {
             type: 'numeric',
-            max: 255,
             maxlength: 3
           }
         },
         {
           id: 2,
-          label: "255",
+          label: "0",
           value: '',
           meta: {
             type: 'numeric',
-            max: 255,
             maxlength: 3
           }
         },
         {
           id: 3,
-          label: "255",
+          label: "0",
           value: "",
           meta: {
             type: 'numeric',
-            max: 255,
             maxlength: 3
           }
         },
         {
           id: 4,
-          label: "255",
+          label: "0",
           value: "",
           meta: {
             type: 'numeric',
-            max: 255,
             maxlength: 3
           }
         }
@@ -69,8 +70,13 @@ const fields: TouchFieldV2[] = [
     }
   },
   {
-    id: 'barcode',
+    id: "barcode_input",
     helpText: "Barcode",
+    type: "Barcode"
+  },
+  {
+    id: 'calendar',
+    helpText: "Calendar",
     type: "Calendar",
     onEvent: (e) => {
       switch (e.state) {

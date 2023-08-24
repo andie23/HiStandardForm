@@ -13,10 +13,10 @@
                 </ion-button>
               </ion-col>
               <ion-col size="6" class="ion-text-center">
-                <ion-button @click="canShowMonthSelector=true" color="light" mode="ios" style="font-size:1.03rem;font-weight: bold;">
+                <ion-button @click="canShowMonthSelector=true" color="light" mode="ios" style="font-size:1rem;font-weight: bold;">
                   {{displayMonth}}
                 </ion-button>
-                <ion-button @click="canShowYearSelector=true" color="light" mode="ios" style="font-size:1.03rem;font-weight: bold;">
+                <ion-button @click="canShowYearSelector=true" color="light" mode="ios" style="font-size:1rem;font-weight: bold;">
                   {{displayYear}}
                 </ion-button>
               </ion-col>
@@ -98,7 +98,7 @@ const props = defineProps({
 const canShowMonthSelector = ref(false)
 const canShowYearSelector = ref(false)
 
-const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const days = ['Sun', 'Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat']
 
 const freeDate = computed(() => dayjs(props.fs?.meta?.calendarDate))
 
@@ -227,13 +227,13 @@ ion-grid {
   height: 100%;
 }
 .border {
-  border: 1px solid #f0efef;
+  border: 1px solid #c8c7c757;
 }
 
 .calendar-date {
-  height: 11.4vh;
+  height: 11.0vh;
   font-size: 1.5rem;
-  border: 1px solid #f0efef;
+  border: 1px solid #c8c7c757;
 }
 .selected-date {
   border: solid 1px #6284f3!important;

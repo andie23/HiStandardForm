@@ -28,6 +28,7 @@
   "displayName": "HiStandardForm",
   "dependencies": {
     "@awesome-cordova-plugins/barcode-scanner": "^6.4.0",
+    "@capacitor/android": "5.0.5",
     "@capacitor/app": "5.0.3",
     "@capacitor/core": "5.0.5",
     "@capacitor/haptics": "5.0.4",

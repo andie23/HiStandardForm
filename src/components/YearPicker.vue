@@ -31,7 +31,7 @@
                             mode="ios"
                             :color="year === selectedYear ? 'primary' : 'dark'"
                             :fill="year === selectedYear ? 'solid' : 'clear'"
-                            style="font-size:2rem;"                      
+                            style="font-size:1.6rem;"                      
                             @click="emit('onYear', year)">
                                 {{ year }}
                             </ion-button>
