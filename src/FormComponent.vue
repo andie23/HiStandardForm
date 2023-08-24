@@ -56,9 +56,12 @@
                 <ion-popover trigger="nav-trigger" triggerAction="click">
                     <ion-content>
                         <ion-list>
-                           <ion-item lines="none">
-                                <ion-checkbox slot="start" v-model="activeField.showVirtualKeyboard"></ion-checkbox>
-                                <ion-label>Page keyboard</ion-label>
+                           <ion-item v-if="activeField">
+                               <ion-label>Page keyboard</ion-label>
+                               <ion-checkbox v-model="activeField.showVirtualKeyboard"/>
+                           </ion-item>
+                           <ion-item button @click="setForm(fields)">
+                                <ion-label color="danger">Reset form</ion-label>
                            </ion-item>
                         </ion-list>
                     </ion-content>
@@ -74,7 +77,7 @@
                         data-test="form-element"
                         :is="componentField"
                         :fs="activeField"
-                        :key="activeField.id||activeField.index||'-1'"
+                        :key="activeField?.id||activeField?.index||'-1'"
                         :update="onUpdate">
                     </component>
                 </transition>
@@ -106,14 +109,14 @@
                 <ion-button
                     mode="ios"
                     data-test="button"
-                    :data-test-id="`${btn.id}-button`"
+                    :data-test-id="`${btn?.id}-button`"
                     v-for="(btn, index) in activeFieldButtons"
                     @click="() => onBtnAction(btn)"
-                    :color="btn.color||'primary'"
-                    :disabled="btn.disabled"
-                    :slot="btn.slot||'end'"
+                    :color="btn?.color||'primary'"
+                    :disabled="btn?.disabled"
+                    :slot="btn?.slot||'end'"
                     :key="index">
-                    {{ btn.name }}
+                    {{ btn?.name }}
                 </ion-button>
             </ion-toolbar>
         </ion-footer>
@@ -582,15 +585,17 @@ async function onUpdate(fs: FieldState) {
     writeToActiveField((await onEvent('onUpdate', {...activeField.value, ...fs})))
 }
 
+function setForm(fields: TouchFieldV2[]) {
+    fieldID.value = ''
+    initForm(fields)
+    next()
+}
+
 /**
  * Detect new fields through the props and reset the form
  */
 watch(()=> props.fields, (fields) => {
-    if (fields) {
-        fieldID.value = ''
-        initForm(fields)
-        next()
-    }
+    if (fields) setForm(fields)
 }, { deep: true, immediate: true })
 </script>
 <style scoped>
