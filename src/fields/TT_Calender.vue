@@ -7,12 +7,10 @@
         <ion-col size-sm="12" size-md="10">
           <ion-grid>
             <ion-row>
-              <ion-col size="3">
-                <ion-button color="dark" class="ion-text-start" fill="clear" @click="moveDownMonth">
+              <ion-col size="6">
+                <ion-button mode="ios" class="ion-text-start" @click="moveDownMonth">
                   <ion-icon size="large" :icon="arrowBack"></ion-icon>
                 </ion-button>
-              </ion-col>
-              <ion-col size="6" class="ion-text-center">
                 <ion-button @click="canShowMonthSelector=true" color="light" mode="ios" style="font-size:1rem;font-weight: bold;">
                   {{displayMonth}}
                 </ion-button>
@@ -20,8 +18,9 @@
                   {{displayYear}}
                 </ion-button>
               </ion-col>
+              <ion-col size="3"/>
               <ion-col size="3" class="ion-text-end">
-                <ion-button color="dark" fill="clear" @click="moveUpMonth">
+                <ion-button mode="ios" @click="moveUpMonth">
                   <ion-icon size="large" :icon="arrowForward"></ion-icon>
                 </ion-button>
               </ion-col>
@@ -56,8 +55,7 @@
         </ion-col>
         <ion-col size-sm="12" size-md="2">
           <div>
-            <h3>Selected date</h3>
-            {{ fs?.formattedValue || 'None' }}
+            <h3>{{ fs?.formattedValue || '' }}</h3>
           </div>
         </ion-col>
       </ion-row>
@@ -231,11 +229,18 @@ ion-grid {
 }
 
 .calendar-date {
-  height: 11.0vh;
+  height: 12vh;
   font-size: 1.5rem;
-  border: 1px solid #5d5d5d57;
+  background-color: rgb(246, 245, 245);
+  border: 1px solid #ccc;
 }
 .selected-date {
+  background-color: white;
   border: solid 1px #6284f3!important;
+}
+@media screen and (max-height: 768px){
+  .calendar-date {
+     height: 11vh;
+  }
 }
 </style>
