@@ -6,7 +6,7 @@
       <ion-row>
         <ion-col size-sm="12" size-md="10">
           <ion-grid>
-            <ion-row class="border">
+            <ion-row>
               <ion-col size="3">
                 <ion-button color="dark" class="ion-text-start" fill="clear" @click="moveDownMonth">
                   <ion-icon size="large" :icon="arrowBack"></ion-icon>
@@ -227,13 +227,13 @@ ion-grid {
   height: 100%;
 }
 .border {
-  border: 1px solid #c8c7c757;
+  border: 1px solid #5d5d5d57;
 }
 
 .calendar-date {
   height: 11.0vh;
   font-size: 1.5rem;
-  border: 1px solid #c8c7c757;
+  border: 1px solid #5d5d5d57;
 }
 .selected-date {
   border: solid 1px #6284f3!important;
