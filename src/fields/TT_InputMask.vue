@@ -57,13 +57,15 @@ const DEFAULT_KEYBOARD_PRESETS: Record<string, any> = {
         primaryVirtualKeyboard: CHARACTERS_AND_NUMBERS_LO,
         secondaryVirtualKeyboard: [
             [ 'Delete' ],
+            ['Clear'],
             [ 'CAPS']
         ]
     },
     'numeric': {
         primaryVirtualKeyboard: NUMBER_PAD_LO,
         secondaryVirtualKeyboard: [
-            [ 'Delete' ]
+            [ 'Delete' ],
+            ['Clear']
         ]
     },
     'general': {

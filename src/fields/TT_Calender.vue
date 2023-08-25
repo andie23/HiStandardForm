@@ -8,7 +8,7 @@
           <ion-grid>
             <ion-row>
               <ion-col size="6">
-                <ion-button mode="ios" class="ion-text-start" @click="moveDownMonth">
+                <ion-button mode="ios" color="light" class="ion-text-start" @click="moveDownMonth">
                   <ion-icon size="large" :icon="arrowBack"></ion-icon>
                 </ion-button>
                 <ion-button @click="canShowMonthSelector=true" color="light" mode="ios" style="font-size:1rem;font-weight: bold;">
@@ -20,7 +20,7 @@
               </ion-col>
               <ion-col size="3"/>
               <ion-col size="3" class="ion-text-end">
-                <ion-button mode="ios" @click="moveUpMonth">
+                <ion-button mode="ios" color="light" @click="moveUpMonth">
                   <ion-icon size="large" :icon="arrowForward"></ion-icon>
                 </ion-button>
               </ion-col>
