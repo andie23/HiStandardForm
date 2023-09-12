@@ -57,11 +57,11 @@
                     <ion-content>
                         <ion-list>
                            <ion-item v-if="activeField">
-                               <ion-label>All keyboard</ion-label>
+                               <ion-label>Show keyboard (All)</ion-label>
                                <ion-checkbox v-model="enableKeyboard"/>
                            </ion-item>
-                           <ion-item v-if="activeField">
-                               <ion-label>Page keyboard</ion-label>
+                           <ion-item v-if="activeField && activeField?.primaryVirtualKeyboard?.length">
+                               <ion-label>Keyboard (Current page)</ion-label>
                                <ion-checkbox :disabled="!enableKeyboard" v-model="activeField.showVirtualKeyboard"/>
                            </ion-item>
                            <ion-item button @click="setForm(fields)">
