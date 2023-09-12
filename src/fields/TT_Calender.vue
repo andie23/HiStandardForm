@@ -231,7 +231,6 @@ ion-grid {
 .calendar-date {
   height: 12vh;
   font-size: 1.5rem;
-  background-color: rgb(246, 245, 245);
   border: 1px solid #ccc;
 }
 .selected-date {

@@ -57,8 +57,12 @@
                     <ion-content>
                         <ion-list>
                            <ion-item v-if="activeField">
+                               <ion-label>All keyboard</ion-label>
+                               <ion-checkbox v-model="enableKeyboard"/>
+                           </ion-item>
+                           <ion-item v-if="activeField">
                                <ion-label>Page keyboard</ion-label>
-                               <ion-checkbox v-model="activeField.showVirtualKeyboard"/>
+                               <ion-checkbox :disabled="!enableKeyboard" v-model="activeField.showVirtualKeyboard"/>
                            </ion-item>
                            <ion-item button @click="setForm(fields)">
                                 <ion-label color="danger">Reset form</ion-label>
@@ -87,7 +91,7 @@
             <ion-toolbar 
                 color="light" 
                 style="padding: 3px;"
-                v-if="activeField?.primaryVirtualKeyboard?.length && activeField.virtualKeyboardEnabled && activeField.showVirtualKeyboard">
+                v-if="enableKeyboard && activeField?.primaryVirtualKeyboard?.length && activeField.virtualKeyboardEnabled && activeField.showVirtualKeyboard">
                 <keyboard-component
                     slot="start"
                     :keyboard-layout="activeField.primaryVirtualKeyboard||[]"
@@ -173,6 +177,8 @@ const props = defineProps({
 })
 
 const transitionAnimationName = ref<'slide'|'slide-right'>('slide')
+
+const enableKeyboard = ref<boolean>(true)
 
 /**
  * Defines async components

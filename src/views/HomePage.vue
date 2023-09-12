@@ -19,12 +19,24 @@ const fields: TouchFieldV2[] = [
   {
     id: "test",
     helpText: "Calendar",
-    type: "Calendar"
+    type: "Calendar",
+    onEvent: (e) => {
+      if (e.state === 'onUpdate') {
+        if (e.fs.rawValue === "1996-06-10") {
+          return {
+            fs: { 
+              ...e.fs,
+              helpText: "Happy birthdate"
+            }
+          }
+        }
+      }
+    }
   },
   {
     id: 'mask',
-    helpText: 'IP Address',
-    type: 'InputMask',
+    helpText: 'ARV Number',
+    type: "InputMask",
     meta: {
       delimiter: '.'
     },
@@ -32,38 +44,16 @@ const fields: TouchFieldV2[] = [
       return [
         {
           id: 1,
-          label: "0",
+          label: "MZU-ARV-",
           value: '',
-          meta: {
-            type: 'numeric',
-            maxlength: 3
-          }
+          disabled: true
         },
         {
           id: 2,
-          label: "0",
+          label: "Number",
           value: '',
           meta: {
-            type: 'numeric',
-            maxlength: 3
-          }
-        },
-        {
-          id: 3,
-          label: "0",
-          value: "",
-          meta: {
-            type: 'numeric',
-            maxlength: 3
-          }
-        },
-        {
-          id: 4,
-          label: "0",
-          value: "",
-          meta: {
-            type: 'numeric',
-            maxlength: 3
+            type: 'password',
           }
         }
       ]
