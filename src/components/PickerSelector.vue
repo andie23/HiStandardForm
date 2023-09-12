@@ -18,8 +18,10 @@
             </ion-col>
         </ion-row>
         <ion-row @click="onValue">
-            <ion-col class="ion-text-center ion-margin-vertical large-text"> 
-                {{ value }}
+            <ion-col class="ion-text-center ion-margin-vertical"> 
+                <ion-chip color="dark" class="large-text">
+                    {{ value }}
+                </ion-chip>
             </ion-col>
         </ion-row>
         <ion-row> 
@@ -41,7 +43,8 @@ import {
     IonGrid,
     IonRow,
     IonCol,
-    IonButton
+    IonButton,
+    IonChip
 } from "@ionic/vue"
 
 defineProps({
