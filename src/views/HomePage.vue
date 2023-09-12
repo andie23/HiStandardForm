@@ -53,7 +53,7 @@ const fields: TouchFieldV2[] = [
           label: "Number",
           value: '',
           meta: {
-            type: 'password',
+            type: 'numeric'
           }
         }
       ]

@@ -126,9 +126,10 @@ function onActiveField(option: Option) {
 watch(() => props.fs?.rawValue, (value) => {
     (props.fs?.options||[])?.forEach((option) => {
         if (option.isChecked && option.value != value) {
-            if (typeof option?.meta?.maxlength === 'number' && value.length <= option?.meta?.maxlength) {
-                onUpdate(option, value)
+            if (typeof option?.meta?.maxlength === 'number' && value.length > option?.meta?.maxlength) {
+                return
             }
+            onUpdate(option, value)
         }
     })
 }, { immediate: true, deep: true })
